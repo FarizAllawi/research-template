@@ -1,0 +1,9 @@
+# Akhir baris seragam (LF) di semua OS, supaya skrip tidak rusak setelah checkout di Windows.
+* text=auto eol=lf
+
+# Berkas biner: jangan diubah akhir barisnya dan jangan di-diff sebagai teks.
+*.docx binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary

@@ -1,0 +1,66 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Pasang Pandoc (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: Pasang Pandoc (macOS)
+        if: runner.os == 'macOS'
+        run: brew install pandoc
+
+      - name: Pasang Pandoc (Windows)
+        if: runner.os == 'Windows'
+        run: choco install pandoc -y --no-progress
+
+      - name: Versi alat
+        run: |
+          python --version
+          pandoc --version
+
+      - name: Contoh Hayami
+        run: python tasks.py hayami
+
+      - name: Cek referensi
+        run: python tasks.py cek-referensi
+
+      - name: Buat docx
+        run: python tasks.py docx
+
+      - name: Periksa isi docx (sitasi dan daftar pustaka)
+        shell: python
+        run: |
+          import re, zipfile
+          xml = zipfile.ZipFile("output/naskah.docx").read("word/document.xml").decode("utf-8")
+          teks = re.sub(r"<[^>]+>", "", xml)
+          print(teks[:3000])
+          assert "Santi" in teks, "sitasi Santi tidak muncul"
+          assert "Afdhaliah" in teks, "sitasi Afdhaliah tidak muncul"
+          assert "10.46918/agribis.v9i1.884" in teks, "DOI di daftar pustaka tidak muncul"
+          print("OK: sitasi dan daftar pustaka ada")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: naskah-${{ runner.os }}
+          path: output/naskah.docx

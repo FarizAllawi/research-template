@@ -16,18 +16,22 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 - **Dilarang mengarang sumber.** Setiap entri harus ditemukan di halaman penerbit, DOI, atau
   portal jurnal. Jika tidak bisa diverifikasi, jangan dimasukkan; laporkan ke pengguna.
 - **Baca isinya sebelum mengutip klaim spesifik** (angka, definisi, metode). Ekstrak PDF dengan
-  `pdftotext -layout file.pdf -`. Abstrak saja hanya cukup untuk klaim umum.
+  `pdftotext -layout file.pdf -` (paket poppler) bila terpasang; jika tidak, pakai alat baca PDF
+  bawaan Claude Code. Abstrak saja hanya cukup untuk klaim umum.
 - Beri tanda status verifikasi di field `note` pada `refs/library.bib`:
   - `[dibaca penuh]`: teks lengkap sudah dibaca.
   - `[abstrak saja]`: hanya abstrak yang dibaca.
   - `[belum diverifikasi]`: ada, tetapi belum dicek ke sumber. Jangan dikutip untuk klaim spesifik.
-- Jalankan `make cek-referensi` setiap kali `refs/library.bib` berubah.
+- Jalankan `python3 tasks.py cek-referensi` setiap kali `refs/library.bib` berubah.
 - Satu sumber yang dikutip dari sumber lain (kutipan sekunder) harus ditandai sebagai
   "dalam" dan lebih baik dicari sumber aslinya.
 
 ## Alur kerja
 - Edit **hanya** `draft/naskah.md`. Jangan mengedit `.docx` di `output/` lewat tangan.
-- Bangun hasil dengan `make docx`. File `output/naskah.docx` adalah hasil jadi dan boleh ditimpa.
+- Bangun hasil dengan `python3 tasks.py docx`. File `output/naskah.docx` adalah hasil jadi dan boleh ditimpa.
+- Proyek ini harus tetap berjalan di Windows, macOS, dan Linux: gunakan `tasks.py` (Python murni),
+  `pathlib`, dan daftar argumen pada `subprocess`. Jangan menambah skrip bash/PowerShell atau
+  perintah khusus satu OS (`rm -rf`, `cp -r`) ke alur kerja.
 - Pengeditan akhir (halaman, daftar isi, sampul) dilakukan di ONLYOFFICE pada salinan
   `output/`, bukan di sumber Markdown.
 - Setiap angka di naskah harus bisa ditelusuri ke sumber (sitasi) atau ke skrip di `analisis/`.
@@ -39,15 +43,16 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 - Jangan menyalin teks sumber. Parafrase dan beri sitasi.
 
 ## Pengaturan proyek
-- Tahun penulisan: 2026
-- Maksimum usia referensi: 5 tahun
+- Tahun penulisan: tahun berjalan (otomatis; ubah dengan `--tahun`)
+- Maksimum usia referensi: 5 tahun (konstanta `MAKS_USIA_DEFAULT` di `tasks.py`)
 - Format keluaran: `.docx` (Times New Roman 12, spasi 1,5, margin sesuai template kampus,
   diatur di `pandoc/reference.docx`)
 
 ## Perintah
 ```
-make docx             # naskah.md -> output/naskah.docx
-make reference        # buat pandoc/reference.docx (sekali saja, lalu atur gayanya di ONLYOFFICE)
-make cek-referensi    # tandai referensi yang melewati batas usia
-make hayami           # contoh hitung nilai tambah (analisis/nilai_tambah_hayami.py)
+python3 tasks.py docx             # naskah.md -> output/naskah.docx   (Windows: py tasks.py docx)
+python3 tasks.py reference        # buat pandoc/reference.docx (sekali saja, lalu atur gayanya)
+python3 tasks.py cek-referensi    # tandai referensi yang melewati batas usia
+python3 tasks.py hayami           # contoh hitung nilai tambah (analisis/nilai_tambah_hayami.py)
 ```
+Pengguna macOS/Linux boleh memakai `make docx` dan sejenisnya (pembungkus untuk `tasks.py`).

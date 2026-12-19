@@ -1,57 +1,89 @@
 # Template Penelitian (Markdown → Word, sitasi APA 7)
 
 Menulis naskah dalam Markdown, mengelola sitasi lewat file `.bib`, lalu membuat `.docx`
-dengan satu perintah. Hasilnya dirapikan di ONLYOFFICE. Dirancang untuk bekerja bersama
-Claude Code (aturannya ada di `CLAUDE.md`).
+dengan satu perintah. Hasilnya dirapikan di Word atau ONLYOFFICE. Berjalan di **Windows,
+macOS, dan Linux**, dan dirancang untuk bekerja bersama Claude Code (aturannya ada di `CLAUDE.md`).
 
 ## Persiapan (sekali saja)
 
-```bash
-sudo pacman -S pandoc          # Arch/Omarchy. Python 3 dan make biasanya sudah ada
-make reference                 # membuat pandoc/reference.docx
+Anda butuh **Python 3** dan **Pandoc** (versi 2.11 ke atas).
+
+| Sistem | Python 3 | Pandoc |
+|---|---|---|
+| Windows | `winget install Python.Python.3.12` | `winget install --id JohnMacFarlane.Pandoc` |
+| macOS | `brew install python` | `brew install pandoc` |
+| Linux (Arch/Omarchy) | biasanya sudah ada | `sudo pacman -S pandoc` |
+| Linux (Debian/Ubuntu) | `sudo apt install python3` | `sudo apt install pandoc` |
+
+Setelah memasang, **tutup dan buka terminal baru** agar perintahnya dikenali.
+Cek dengan `pandoc --version` dan `python3 --version` (di Windows: `py --version`).
+
+Lalu buat dokumen acuan gaya:
+
+```
+python3 tasks.py reference        # Windows: py tasks.py reference
 ```
 
-Buka `pandoc/reference.docx` di ONLYOFFICE, atur gaya sesuai pedoman kampus
+Buka `pandoc/reference.docx` di Word/ONLYOFFICE, atur gaya sesuai pedoman kampus
 (Times New Roman 12, spasi 1,5, margin, gaya Heading 1–3), lalu simpan dengan nama yang sama.
 Semua naskah berikutnya mengikuti gaya itu.
 
 ## Memulai penelitian baru
 
+macOS / Linux:
+
 ```bash
-cp -r ~/Work/RESEARCH-TEMPLATE ~/Work/penelitian-saya
-cd ~/Work/penelitian-saya
-rm -rf .git                    # lepaskan riwayat git template, lalu mulai riwayat sendiri
-git init
-claude                         # buka Claude Code di folder ini
+git clone https://github.com/FarizAllawi/research-template penelitian-saya
+cd penelitian-saya
+rm -rf .git && git init          # lepaskan riwayat template, mulai riwayat sendiri
 ```
 
-Lalu: edit judul di `draft/naskah.md`, ubah "Pengaturan proyek" di `CLAUDE.md`
-(tahun, batas usia referensi), dan hapus dua entri contoh di `refs/library.bib`.
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/FarizAllawi/research-template penelitian-saya
+cd penelitian-saya
+Remove-Item -Recurse -Force .git; git init
+```
+
+Tanpa git: unduh ZIP dari halaman repositori (**Code → Download ZIP**) dan ekstrak.
+
+Lalu: edit judul di `draft/naskah.md`, sesuaikan aturan di `CLAUDE.md` (batas usia referensi),
+dan hapus dua entri contoh di `refs/library.bib`. Untuk memakai Claude Code, jalankan `claude`
+di folder ini.
 
 ## Sehari-hari
 
-| Tujuan | Perintah |
-|---|---|
-| Buat `.docx` dari naskah | `make docx` → `output/naskah.docx` |
-| Cek usia dan status referensi | `make cek-referensi` |
-| Contoh hitung nilai tambah (Hayami) | `make hayami` |
+| Tujuan | macOS / Linux | Windows |
+|---|---|---|
+| Buat `.docx` dari naskah | `python3 tasks.py docx` | `py tasks.py docx` |
+| Cek usia dan status referensi | `python3 tasks.py cek-referensi` | `py tasks.py cek-referensi` |
+| Contoh nilai tambah (Hayami) | `python3 tasks.py hayami` | `py tasks.py hayami` |
+
+Hasilnya ada di `output/naskah.docx`. Pengguna macOS/Linux yang punya `make` bisa memakai
+`make docx`, `make cek-referensi`, dan seterusnya (pembungkus untuk `tasks.py`).
+
+`cek-referensi` memakai tahun berjalan sebagai tahun penulisan. Ubah dengan
+`--tahun 2027`, dan ubah batas usia dengan `--maks 10`.
 
 ## Referensi dari Mendeley
 
 1. Di Mendeley (versi web atau aplikasi), pilih referensi → **Export** → **BibTeX (.bib)**.
+   Nama menunya bisa berbeda antarversi.
 2. Gabungkan hasilnya ke `refs/library.bib`.
 3. Kunci sitasi (misalnya `santi2021`) dipakai di naskah: `[@santi2021]`.
 4. Mendeley kadang menghasilkan kunci acak. Ubah ke pola `nama-tahun` agar mudah diingat.
 5. Setelah menambah entri, isi field `note` (`[dibaca penuh]` / `[abstrak saja]` /
-   `[belum diverifikasi]`) lalu jalankan `make cek-referensi`.
+   `[belum diverifikasi]`) lalu jalankan `cek-referensi`.
 
-Plugin sitasi di dalam ONLYOFFICE tidak diperlukan, karena sitasi dibuat oleh Pandoc.
+Plugin sitasi di dalam Word/ONLYOFFICE tidak diperlukan, karena sitasi dibuat oleh Pandoc.
 
 ## Struktur folder
 
 ```
 CLAUDE.md             aturan yang dibaca Claude (APA, batas usia sumber, larangan mengarang)
-Makefile              perintah build dan cek
+tasks.py              pelari tugas lintas platform (docx, reference, cek-referensi, hayami)
+Makefile              pembungkus tipis untuk tasks.py (macOS/Linux)
 draft/naskah.md       naskah (edit di sini)
 refs/library.bib      daftar referensi
 refs/pdf/             PDF jurnal (tidak masuk git)
@@ -61,13 +93,20 @@ notes/                catatan bacaan, ringkasan jurnal
 pandoc/               apa.csl (gaya APA 7) dan reference.docx (gaya Word)
 scripts/cek_tahun.py  pemeriksa usia dan status referensi
 output/               hasil .docx (dibuat ulang, tidak masuk git)
+.github/workflows/    CI: menguji pipeline di Windows, macOS, dan Linux
 ```
+
+## Membaca PDF jurnal (opsional)
+
+Claude membaca PDF lewat `pdftotext` (paket poppler) bila tersedia:
+macOS `brew install poppler`, Windows `winget install poppler` atau `scoop install poppler`,
+Debian/Ubuntu `sudo apt install poppler-utils`.
 
 ## Yang perlu diperiksa manual
 
-- **Nomor halaman, daftar isi, sampul:** Pandoc tidak membuatnya. Tambahkan di ONLYOFFICE
+- **Nomor halaman, daftar isi, sampul:** Pandoc tidak membuatnya. Tambahkan di Word/ONLYOFFICE
   pada `output/naskah.docx`.
 - **Gaya APA 7:** `apa.csl` berasal dari repositori resmi CSL (citation-style-language/styles).
   Cocokkan sesekali dengan pedoman kampus.
-- **Sitasi bahasa Indonesia:** `lang: id-ID` di naskah membuat "dkk." dan "dan" dipakai otomatis.
-  Periksa hasilnya pada pembuatan pertama.
+- **Sitasi bahasa Indonesia:** `lang: id-ID` di naskah dimaksudkan agar istilah seperti "dkk." dan
+  "dan" dipakai otomatis. Periksa hasilnya pada pembuatan pertama.
