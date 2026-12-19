@@ -1,4 +1,4 @@
-# Hasil build (dibuat ulang oleh `make docx`)
+# Hasil build (dibuat ulang oleh `tasks.py makalah|jurnal|tugas-akhir`)
 output/*
 !output/.gitkeep
 

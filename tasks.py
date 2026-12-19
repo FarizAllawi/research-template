@@ -5,8 +5,9 @@ Pemakaian:
 
 Perintah:
     setup             buat .venv dan pasang paket dari requirements.txt (sekali saja)
-    docx              makalah: draft/naskah.md -> output/naskah.docx
-    tugas-akhir       skripsi/tesis: gabungkan draft/tugas-akhir/*.md -> output/tugas-akhir.docx
+    makalah           gabungkan draft/makalah/*.md     -> output/makalah.docx
+    jurnal            gabungkan draft/jurnal/*.md      -> output/jurnal.docx
+    tugas-akhir       gabungkan draft/tugas-akhir/*.md -> output/tugas-akhir.docx
                       (alias: skripsi, tesis)
     reference         buat pandoc/reference.docx (sekali saja)
     cek-referensi     tandai referensi yang terlalu lama atau belum dibaca penuh
@@ -22,13 +23,11 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-NASKAH = Path("draft/naskah.md")
+DRAFT = Path("draft")
+KATEGORI = ("makalah", "jurnal", "tugas-akhir")  # satu folder di draft/ per kategori naskah
 BIB = Path("refs/library.bib")
 CSL = Path("pandoc/apa.csl")
 REFDOC = Path("pandoc/reference.docx")
-OUT = Path("output/naskah.docx")
-TUGAS_AKHIR_DIR = Path("draft/tugas-akhir")  # skripsi/tesis: satu berkas per bab
-OUT_TUGAS_AKHIR = Path("output/tugas-akhir.docx")
 VENV = Path(".venv")
 REQUIREMENTS = Path("requirements.txt")
 
@@ -121,18 +120,16 @@ def _bangun_docx(args, masukan, keluaran, folder_sumber):
     return code
 
 
-def cmd_docx(args):
-    return _bangun_docx(args, [NASKAH], OUT, ["draft"])
-
-
-def cmd_tugas_akhir(args):
-    berkas = sorted((ROOT / TUGAS_AKHIR_DIR).glob("*.md"))
+def cmd_naskah(args):
+    """Gabungkan draft/<kategori>/*.md (berurutan nama) menjadi output/<kategori>.docx."""
+    folder = DRAFT / args.kategori
+    berkas = sorted((ROOT / folder).glob("*.md"))
     if not berkas:
-        print(f"Tidak ada berkas .md di {TUGAS_AKHIR_DIR}/", file=sys.stderr)
+        print(f"Tidak ada berkas .md di {folder}/ (folder sudah dihapus atau kosong?)", file=sys.stderr)
         return 2
     print("Menggabungkan:", ", ".join(b.name for b in berkas))
-    return _bangun_docx(args, [TUGAS_AKHIR_DIR / b.name for b in berkas], OUT_TUGAS_AKHIR,
-                        [str(TUGAS_AKHIR_DIR), "draft"])
+    return _bangun_docx(args, [folder / b.name for b in berkas], Path("output") / f"{args.kategori}.docx",
+                        [str(folder)])
 
 
 def cmd_cek(args):
@@ -160,10 +157,10 @@ def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="perintah", required=True)
     sub.add_parser("setup", help="buat .venv dan pasang requirements.txt").set_defaults(fn=cmd_setup)
-    sub.add_parser("docx", help="makalah: naskah.md -> output/naskah.docx").set_defaults(fn=cmd_docx)
-    sub.add_parser("tugas-akhir", aliases=["skripsi", "tesis"],
-                   help="skripsi/tesis: draft/tugas-akhir/*.md -> output/tugas-akhir.docx"
-                   ).set_defaults(fn=cmd_tugas_akhir)
+    for kategori in KATEGORI:
+        alias = ["skripsi", "tesis"] if kategori == "tugas-akhir" else []
+        p = sub.add_parser(kategori, aliases=alias, help=f"draft/{kategori}/*.md -> output/{kategori}.docx")
+        p.set_defaults(fn=cmd_naskah, kategori=kategori)
     sub.add_parser("reference", help="buat pandoc/reference.docx").set_defaults(fn=cmd_reference)
     cek = sub.add_parser("cek-referensi", help="periksa usia dan status referensi")
     cek.add_argument("--tahun", type=int, default=date.today().year, help="tahun penulisan (default: tahun ini)")

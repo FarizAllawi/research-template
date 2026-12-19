@@ -31,7 +31,7 @@ volume, halaman) dari ingatan.
    - `[belum diverifikasi]`: ada di pencarian tapi halamannya tidak bisa dibuka.
 7. **Jalankan pemeriksa:** `python3 tasks.py cek-referensi` (Windows: `py tasks.py cek-referensi`).
    Perbaiki semua entri yang ditandai: terlalu lama, tanpa tahun, atau belum dibaca penuh.
-8. **Sitasi di naskah** hanya dengan kunci dari `library.bib`: `[@kunci]` di `draft/naskah.md`.
+8. **Sitasi di naskah** hanya dengan kunci dari `library.bib`: `[@kunci]` di berkas naskah di `draft/<kategori>/`.
 
 ## Larangan
 

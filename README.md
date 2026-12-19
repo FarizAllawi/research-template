@@ -67,22 +67,27 @@ Buka `pandoc/reference.docx` di Word/ONLYOFFICE, atur gaya sesuai pedoman instit
 (font, ukuran, spasi, margin, gaya Heading 1–3), lalu simpan dengan nama yang sama.
 Semua naskah berikutnya mengikuti gaya itu.
 
-## Pilih mode: makalah atau skripsi/tesis
+## Pilih kategori naskah
 
-| | Makalah | Skripsi / tesis |
-|---|---|---|
-| Naskah | satu berkas `draft/naskah.md` | satu berkas per bab di `draft/tugas-akhir/` |
-| Perintah | `python3 tasks.py docx` | `python3 tasks.py tugas-akhir` (alias `skripsi`, `tesis`) |
-| Hasil | `output/naskah.docx` | `output/tugas-akhir.docx` |
+| Kategori | Folder naskah | Perintah | Hasil | Cocok untuk |
+|---|---|---|---|---|
+| Makalah (academic paper) | `draft/makalah/` | `python3 tasks.py makalah` | `output/makalah.docx` | tugas kuliah, makalah akademik (Bab I–III) |
+| Jurnal penelitian | `draft/jurnal/` | `python3 tasks.py jurnal` | `output/jurnal.docx` | artikel jurnal: abstrak Indonesia/Inggris, IMRaD |
+| Tugas akhir | `draft/tugas-akhir/` | `python3 tasks.py tugas-akhir` (alias `skripsi`, `tesis`) | `output/tugas-akhir.docx` | skripsi dan tesis (Bab I–V, lampiran) |
 
-Pakai salah satu, lalu hapus mode yang tidak dipakai (`draft/naskah.md` atau `draft/tugas-akhir/`).
+Pakai satu kategori, lalu hapus folder kategori yang tidak dipakai. Tiap folder digabung
+berurutan nama berkas, jadi naskah panjang boleh dipecah (`01-...md`, `02-...md`).
 
-Mode skripsi/tesis menggabungkan berkas berurutan nama: `00-depan` (judul, kata pengantar, abstrak,
-daftar isi/tabel/gambar), `01`–`05` (Bab I–V), `06-daftar-pustaka`, `99-lampiran`. Tambah atau pecah
-bab dengan membuat berkas berawalan angka, misalnya `04b-hasil-lanjutan.md`. Tiap bab diawali
-pemisah halaman. Kerangka subbab mengikuti struktur umum; sesuaikan dengan pedoman kampus Anda.
+**Makalah** dan **jurnal** masing-masing satu berkas `naskah.md`. Kerangka jurnal mengikuti alur
+IMRaD; urutan bagian, batas kata, dan gaya sitasi berbeda antarjurnal, jadi cocokkan dengan
+pedoman penulis jurnal tujuan Anda.
 
-Yang dikerjakan manual di Word/ONLYOFFICE setelah `docx` jadi:
+**Tugas akhir** terdiri dari `00-depan` (judul, kata pengantar, abstrak, daftar isi/tabel/gambar),
+`01`–`05` (Bab I–V), `06-daftar-pustaka`, dan `99-lampiran`. Tambah atau pecah bab dengan membuat
+berkas berawalan angka, misalnya `04b-hasil-lanjutan.md`. Tiap bab diawali pemisah halaman.
+Kerangka subbab mengikuti struktur umum; sesuaikan dengan pedoman kampus Anda.
+
+Yang dikerjakan manual di Word/ONLYOFFICE setelah `.docx` jadi (terutama untuk tugas akhir):
 
 - **Daftar isi, daftar tabel, daftar gambar:** field Word. Klik kanan → Update Field (Perbarui
   Bidang), atau tekan F9 setelah memilihnya. Daftar tabel/gambar mengambil gaya keterangan
@@ -94,14 +99,14 @@ Yang dikerjakan manual di Word/ONLYOFFICE setelah `docx` jadi:
 
 ## Menyesuaikan template untuk penelitian Anda
 
-1. **Naskah:** edit judul dan isi di `draft/naskah.md` (makalah) atau berkas di
-   `draft/tugas-akhir/` (skripsi/tesis). Ubah struktur bab sesuai kebutuhan.
+1. **Naskah:** edit judul dan isi di folder kategori yang Anda pilih. Ubah struktur bab sesuai
+   kebutuhan.
 2. **Referensi:** hapus dua contoh di `refs/library.bib` dan isi dengan sumber Anda.
 3. **Aturan untuk Claude:** sesuaikan `CLAUDE.md` (batas usia referensi, bahasa, aturan bidang Anda).
 4. **Analisis:** ganti `analisis/contoh_analisis.py` dengan skrip analisis Anda (Python, R, dsb.)
    dan taruh data mentah di `data/raw/`. Butuh paket tambahan? Tulis di `requirements.txt`
    lalu jalankan `python3 tasks.py setup` lagi.
-5. **Bahasa:** ubah `lang: id-ID` di `draft/naskah.md` (mis. `en-US`) bila menulis bukan dalam
+5. **Bahasa:** ubah `lang: id-ID` di berkas naskah (mis. `en-US`) bila menulis bukan dalam
    bahasa Indonesia. Heading "Daftar Pustaka" ikut diubah manual.
 6. **Gaya sitasi:** tidak harus APA. Unduh berkas `.csl` gaya lain dari
    <https://github.com/citation-style-language/styles> (mis. IEEE, Harvard, Chicago),
@@ -112,13 +117,14 @@ Yang dikerjakan manual di Word/ONLYOFFICE setelah `docx` jadi:
 | Tujuan | macOS / Linux | Windows |
 |---|---|---|
 | Siapkan lingkungan Python (sekali) | `python3 tasks.py setup` | `py tasks.py setup` |
-| Buat `.docx` makalah | `python3 tasks.py docx` | `py tasks.py docx` |
+| Buat `.docx` makalah | `python3 tasks.py makalah` | `py tasks.py makalah` |
+| Buat `.docx` jurnal | `python3 tasks.py jurnal` | `py tasks.py jurnal` |
 | Buat `.docx` skripsi/tesis | `python3 tasks.py tugas-akhir` | `py tasks.py tugas-akhir` |
 | Cek usia dan status referensi | `python3 tasks.py cek-referensi` | `py tasks.py cek-referensi` |
 | Jalankan analisis | `python3 tasks.py analisis` | `py tasks.py analisis` |
 
-Hasilnya ada di `output/` (`naskah.docx` atau `tugas-akhir.docx`). Pengguna macOS/Linux yang punya `make` bisa memakai
-`make docx`, `make cek-referensi`, dan seterusnya (pembungkus untuk `tasks.py`).
+Hasilnya ada di `output/<kategori>.docx`. Pengguna macOS/Linux yang punya `make` bisa memakai
+`make makalah`, `make cek-referensi`, dan seterusnya (pembungkus untuk `tasks.py`).
 
 `cek-referensi` memakai tahun berjalan sebagai tahun penulisan dan batas usia sumber 5 tahun.
 Ubah dengan `--tahun 2027` dan `--maks 10`.
@@ -140,10 +146,11 @@ Plugin sitasi di dalam Word/ONLYOFFICE tidak diperlukan, karena sitasi dibuat ol
 ```
 CLAUDE.md             aturan yang dibaca Claude (gaya sitasi, batas usia sumber, larangan mengarang)
 .claude/skills/       skill agen: verifikasi-referensi (cara mencari dan memverifikasi sumber)
-tasks.py              pelari tugas lintas platform (setup, docx, tugas-akhir, reference, cek-referensi, analisis)
+tasks.py              pelari tugas lintas platform (setup, makalah, jurnal, tugas-akhir, reference, cek-referensi, analisis)
 requirements.txt      daftar paket Python untuk analisis (dipasang ke .venv/ oleh `setup`)
 Makefile              pembungkus tipis untuk tasks.py (macOS/Linux)
-draft/naskah.md       naskah makalah (edit di sini)
+draft/makalah/        naskah makalah akademik (edit di sini bila memilih makalah)
+draft/jurnal/         naskah artikel jurnal penelitian
 draft/tugas-akhir/    naskah skripsi/tesis, satu berkas per bab
 refs/library.bib      daftar referensi
 refs/pdf/             PDF jurnal (tidak masuk git)
@@ -152,6 +159,7 @@ analisis/             skrip analisis; berisi contoh_analisis.py untuk contoh
 notes/                catatan bacaan, ringkasan jurnal
 pandoc/               apa.csl (gaya APA 7) dan reference.docx (gaya Word)
 scripts/cek_tahun.py  pemeriksa usia dan status referensi
+scripts/cek_docx.py   pemeriksa struktur .docx hasil build (dipakai CI)
 output/               hasil .docx (dibuat ulang, tidak masuk git)
 .github/workflows/    CI: menguji pipeline di Windows, macOS, dan Linux
 ```

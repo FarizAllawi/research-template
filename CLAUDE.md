@@ -29,11 +29,13 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
   "dalam" dan lebih baik dicari sumber aslinya.
 
 ## Alur kerja
-- Ada dua mode naskah. **Makalah:** edit hanya `draft/naskah.md`, bangun dengan
-  `python3 tasks.py docx` → `output/naskah.docx`. **Skripsi/tesis:** edit berkas per bab di
-  `draft/tugas-akhir/` (`00-depan`, `01`–`05` bab, `06-daftar-pustaka`, `99-lampiran`; urutan mengikuti
-  nama berkas), bangun dengan `python3 tasks.py tugas-akhir` → `output/tugas-akhir.docx`.
-  Pakai salah satu mode sesuai proyek; abaikan mode yang lain.
+- Ada tiga kategori naskah, masing-masing satu folder di `draft/` yang digabung berurutan nama berkas
+  menjadi `output/<kategori>.docx` oleh `python3 tasks.py <kategori>`:
+  - **makalah** (`draft/makalah/`): makalah akademik, Bab I–III.
+  - **jurnal** (`draft/jurnal/`): artikel jurnal penelitian (IMRaD, abstrak Indonesia dan Inggris).
+  - **tugas-akhir** (`draft/tugas-akhir/`, alias `skripsi`/`tesis`): satu berkas per bab
+    (`00-depan`, `01`–`05` bab, `06-daftar-pustaka`, `99-lampiran`).
+  Kerjakan hanya kategori yang dipakai proyek ini; abaikan folder kategori lain.
 - Jangan mengedit `.docx` di `output/` lewat tangan; berkas itu hasil jadi dan boleh ditimpa.
 - Daftar isi, daftar tabel, dan daftar gambar di mode skripsi/tesis berupa field Word: pengguna
   memperbaruinya (klik kanan → Update Field). Nomor tabel/gambar ditulis manual di keterangannya.
@@ -64,10 +66,11 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 ## Perintah
 ```
 python3 tasks.py setup            # buat .venv dan pasang requirements.txt (sekali; ulangi bila paket bertambah)
-python3 tasks.py docx             # makalah: naskah.md -> output/naskah.docx   (Windows: py tasks.py docx)
-python3 tasks.py tugas-akhir      # skripsi/tesis: draft/tugas-akhir/*.md -> output/tugas-akhir.docx
+python3 tasks.py makalah          # draft/makalah/*.md -> output/makalah.docx   (Windows: py tasks.py makalah)
+python3 tasks.py jurnal           # draft/jurnal/*.md -> output/jurnal.docx
+python3 tasks.py tugas-akhir      # draft/tugas-akhir/*.md -> output/tugas-akhir.docx (alias: skripsi, tesis)
 python3 tasks.py reference        # buat pandoc/reference.docx (sekali saja, lalu atur gayanya)
 python3 tasks.py cek-referensi    # tandai referensi yang melewati batas usia
 python3 tasks.py analisis         # jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)
 ```
-Pengguna macOS/Linux boleh memakai `make docx` dan sejenisnya (pembungkus untuk `tasks.py`).
+Pengguna macOS/Linux boleh memakai `make makalah` dan sejenisnya (pembungkus untuk `tasks.py`).
