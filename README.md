@@ -1,8 +1,33 @@
 # Template Penelitian (Markdown → Word, sitasi APA 7)
 
-Menulis naskah dalam Markdown, mengelola sitasi lewat file `.bib`, lalu membuat `.docx`
-dengan satu perintah. Hasilnya dirapikan di Word atau ONLYOFFICE. Berjalan di **Windows,
-macOS, dan Linux**, dan dirancang untuk bekerja bersama Claude Code (aturannya ada di `CLAUDE.md`).
+Template untuk menulis makalah, laporan, skripsi, atau artikel dari bidang apa pun: naskah
+ditulis dalam Markdown, sitasi dikelola lewat file `.bib`, lalu dibuat menjadi `.docx` dengan satu
+perintah dan dirapikan di Word atau ONLYOFFICE. Berjalan di **Windows, macOS, dan Linux**, dan
+dirancang untuk bekerja bersama Claude Code (aturannya ada di `CLAUDE.md`).
+
+Repositori ini hanya kerangka. Isi penelitian, data, analisis, dan referensi adalah milik Anda.
+
+## Memulai penelitian baru
+
+Cara termudah: klik tombol **Use this template** di halaman repositori GitHub ini. Cara lain:
+
+macOS / Linux:
+
+```bash
+git clone https://github.com/FarizAllawi/research-template penelitian-saya
+cd penelitian-saya
+rm -rf .git && git init          # lepaskan riwayat template, mulai riwayat sendiri
+```
+
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/FarizAllawi/research-template penelitian-saya
+cd penelitian-saya
+Remove-Item -Recurse -Force .git; git init
+```
+
+Tanpa git: unduh ZIP dari halaman repositori (**Code → Download ZIP**) dan ekstrak.
 
 ## Persiapan (sekali saja)
 
@@ -24,33 +49,22 @@ Lalu buat dokumen acuan gaya:
 python3 tasks.py reference        # Windows: py tasks.py reference
 ```
 
-Buka `pandoc/reference.docx` di Word/ONLYOFFICE, atur gaya sesuai pedoman kampus
-(Times New Roman 12, spasi 1,5, margin, gaya Heading 1–3), lalu simpan dengan nama yang sama.
+Buka `pandoc/reference.docx` di Word/ONLYOFFICE, atur gaya sesuai pedoman institusi Anda
+(font, ukuran, spasi, margin, gaya Heading 1–3), lalu simpan dengan nama yang sama.
 Semua naskah berikutnya mengikuti gaya itu.
 
-## Memulai penelitian baru
+## Menyesuaikan template untuk penelitian Anda
 
-macOS / Linux:
-
-```bash
-git clone https://github.com/FarizAllawi/research-template penelitian-saya
-cd penelitian-saya
-rm -rf .git && git init          # lepaskan riwayat template, mulai riwayat sendiri
-```
-
-Windows (PowerShell):
-
-```powershell
-git clone https://github.com/FarizAllawi/research-template penelitian-saya
-cd penelitian-saya
-Remove-Item -Recurse -Force .git; git init
-```
-
-Tanpa git: unduh ZIP dari halaman repositori (**Code → Download ZIP**) dan ekstrak.
-
-Lalu: edit judul di `draft/naskah.md`, sesuaikan aturan di `CLAUDE.md` (batas usia referensi),
-dan hapus dua entri contoh di `refs/library.bib`. Untuk memakai Claude Code, jalankan `claude`
-di folder ini.
+1. **Naskah:** edit judul dan isi di `draft/naskah.md`. Ubah struktur bab sesuai kebutuhan.
+2. **Referensi:** hapus dua contoh di `refs/library.bib` dan isi dengan sumber Anda.
+3. **Aturan untuk Claude:** sesuaikan `CLAUDE.md` (batas usia referensi, bahasa, aturan bidang Anda).
+4. **Analisis:** ganti `analisis/contoh_analisis.py` dengan skrip analisis Anda (Python, R, dsb.)
+   dan taruh data mentah di `data/raw/`.
+5. **Bahasa:** ubah `lang: id-ID` di `draft/naskah.md` (mis. `en-US`) bila menulis bukan dalam
+   bahasa Indonesia. Heading "Daftar Pustaka" ikut diubah manual.
+6. **Gaya sitasi:** tidak harus APA. Unduh berkas `.csl` gaya lain dari
+   <https://github.com/citation-style-language/styles> (mis. IEEE, Harvard, Chicago),
+   simpan ke `pandoc/`, lalu ubah konstanta `CSL` di `tasks.py`.
 
 ## Sehari-hari
 
@@ -58,21 +72,21 @@ di folder ini.
 |---|---|---|
 | Buat `.docx` dari naskah | `python3 tasks.py docx` | `py tasks.py docx` |
 | Cek usia dan status referensi | `python3 tasks.py cek-referensi` | `py tasks.py cek-referensi` |
-| Contoh nilai tambah (Hayami) | `python3 tasks.py hayami` | `py tasks.py hayami` |
+| Jalankan analisis | `python3 tasks.py analisis` | `py tasks.py analisis` |
 
 Hasilnya ada di `output/naskah.docx`. Pengguna macOS/Linux yang punya `make` bisa memakai
 `make docx`, `make cek-referensi`, dan seterusnya (pembungkus untuk `tasks.py`).
 
-`cek-referensi` memakai tahun berjalan sebagai tahun penulisan. Ubah dengan
-`--tahun 2027`, dan ubah batas usia dengan `--maks 10`.
+`cek-referensi` memakai tahun berjalan sebagai tahun penulisan dan batas usia sumber 5 tahun.
+Ubah dengan `--tahun 2027` dan `--maks 10`.
 
-## Referensi dari Mendeley
+## Referensi dari Mendeley atau Zotero
 
-1. Di Mendeley (versi web atau aplikasi), pilih referensi → **Export** → **BibTeX (.bib)**.
-   Nama menunya bisa berbeda antarversi.
+1. Di pengelola referensi Anda, ekspor ke format **BibTeX (.bib)**. Nama menunya bisa berbeda
+   antarversi.
 2. Gabungkan hasilnya ke `refs/library.bib`.
-3. Kunci sitasi (misalnya `santi2021`) dipakai di naskah: `[@santi2021]`.
-4. Mendeley kadang menghasilkan kunci acak. Ubah ke pola `nama-tahun` agar mudah diingat.
+3. Kunci sitasi (misalnya `creswell2023`) dipakai di naskah: `[@creswell2023]`.
+4. Pengelola referensi kadang menghasilkan kunci acak. Ubah ke pola `nama-tahun` agar mudah diingat.
 5. Setelah menambah entri, isi field `note` (`[dibaca penuh]` / `[abstrak saja]` /
    `[belum diverifikasi]`) lalu jalankan `cek-referensi`.
 
@@ -81,14 +95,14 @@ Plugin sitasi di dalam Word/ONLYOFFICE tidak diperlukan, karena sitasi dibuat ol
 ## Struktur folder
 
 ```
-CLAUDE.md             aturan yang dibaca Claude (APA, batas usia sumber, larangan mengarang)
-tasks.py              pelari tugas lintas platform (docx, reference, cek-referensi, hayami)
+CLAUDE.md             aturan yang dibaca Claude (gaya sitasi, batas usia sumber, larangan mengarang)
+tasks.py              pelari tugas lintas platform (docx, reference, cek-referensi, analisis)
 Makefile              pembungkus tipis untuk tasks.py (macOS/Linux)
 draft/naskah.md       naskah (edit di sini)
 refs/library.bib      daftar referensi
 refs/pdf/             PDF jurnal (tidak masuk git)
-data/raw/             data mentah (jangan diubah)
-analisis/             skrip analisis (Python/R)
+data/raw/             data mentah (jangan diubah); berisi contoh_data.csv untuk contoh
+analisis/             skrip analisis; berisi contoh_analisis.py untuk contoh
 notes/                catatan bacaan, ringkasan jurnal
 pandoc/               apa.csl (gaya APA 7) dan reference.docx (gaya Word)
 scripts/cek_tahun.py  pemeriksa usia dan status referensi
@@ -107,9 +121,8 @@ Debian/Ubuntu `sudo apt install poppler-utils`.
 - **Nomor halaman, daftar isi, sampul:** Pandoc tidak membuatnya. Tambahkan di Word/ONLYOFFICE
   pada `output/naskah.docx`.
 - **Gaya APA 7:** `apa.csl` berasal dari repositori resmi CSL (citation-style-language/styles).
-  Cocokkan sesekali dengan pedoman kampus.
-- **Sitasi bahasa Indonesia:** `lang: id-ID` di naskah membuat sitasi dalam kurung memakai "dkk."
-  (contoh: `(Afdhaliah dkk., 2024)`). Sudah diuji di Windows, macOS, dan Linux lewat CI.
-- **Sitasi dalam kalimat:** `@santi2021` menghasilkan "Santi & Wahyudi (2021)", sedangkan APA 7
-  meminta "dan" pada sitasi naratif. Tulis manual: `Santi dan Wahyudi [-@santi2021]`
-  (tanda `-` menyembunyikan nama penulis dan hanya menampilkan tahun).
+  Cocokkan sesekali dengan pedoman institusi Anda.
+- **Sitasi bahasa Indonesia:** `lang: id-ID` membuat sitasi dalam kurung memakai "dkk."
+  (contoh: `(Wickham dkk., 2023)`). Sudah diuji di Windows, macOS, dan Linux lewat CI.
+- **Sitasi dalam kalimat:** `@creswell2023` menghasilkan "Creswell & Creswell (2023)", sedangkan
+  APA 7 meminta "dan" pada sitasi naratif. Tulis manual: `Creswell dan Creswell [-@creswell2023]`.

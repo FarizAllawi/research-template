@@ -7,7 +7,7 @@ Perintah:
     docx              draft/naskah.md -> output/naskah.docx
     reference         buat pandoc/reference.docx (sekali saja)
     cek-referensi     tandai referensi yang terlalu lama atau belum dibaca penuh
-    hayami            contoh hitung nilai tambah (metode Hayami)
+    analisis          jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)
 """
 import argparse
 import os
@@ -94,8 +94,8 @@ def cmd_cek(args):
     ])
 
 
-def cmd_hayami(_args):
-    return _jalankan([sys.executable, "-I", "analisis/nilai_tambah_hayami.py"])
+def cmd_analisis(_args):
+    return _jalankan([sys.executable, "-I", "analisis/contoh_analisis.py"])
 
 
 def main(argv):
@@ -112,7 +112,7 @@ def main(argv):
     cek.add_argument("--tahun", type=int, default=date.today().year, help="tahun penulisan (default: tahun ini)")
     cek.add_argument("--maks", type=int, default=MAKS_USIA_DEFAULT, help="usia maksimum sumber (tahun)")
     cek.set_defaults(fn=cmd_cek)
-    sub.add_parser("hayami", help="contoh nilai tambah Hayami").set_defaults(fn=cmd_hayami)
+    sub.add_parser("analisis", help="jalankan analisis/contoh_analisis.py").set_defaults(fn=cmd_analisis)
 
     args = parser.parse_args(argv)
     return args.fn(args)

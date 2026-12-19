@@ -39,11 +39,12 @@ jobs:
           python --version
           pandoc --version
 
-      - name: Contoh Hayami
-        run: python tasks.py hayami
+      - name: Contoh analisis
+        run: python tasks.py analisis
 
+      # --maks 50 supaya contoh referensi tidak "kedaluwarsa" seiring waktu; yang diuji adalah skripnya.
       - name: Cek referensi
-        run: python tasks.py cek-referensi
+        run: python tasks.py cek-referensi --maks 50
 
       - name: Buat docx
         run: python tasks.py docx
@@ -55,9 +56,9 @@ jobs:
           xml = zipfile.ZipFile("output/naskah.docx").read("word/document.xml").decode("utf-8")
           teks = re.sub(r"<[^>]+>", "", xml)
           print(teks[:3000])
-          assert "Santi" in teks, "sitasi Santi tidak muncul"
-          assert "Afdhaliah" in teks, "sitasi Afdhaliah tidak muncul"
-          assert "10.46918/agribis.v9i1.884" in teks, "DOI di daftar pustaka tidak muncul"
+          assert "Creswell" in teks, "sitasi Creswell tidak muncul"
+          assert "Wickham" in teks, "sitasi Wickham tidak muncul"
+          assert "SAGE Publications" in teks, "daftar pustaka tidak muncul"
           print("OK: sitasi dan daftar pustaka ada")
 
       - uses: actions/upload-artifact@v4

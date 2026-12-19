@@ -12,10 +12,11 @@ link-citations: true
 
 ## 1.1 Latar Belakang
 
-TODO: tulis latar belakang. Contoh sitasi: pengolahan jahe merah menjadi minuman serbuk
-instan dapat meningkatkan nilai tambah komoditas [@santi2021]. Untuk dua sumber sekaligus,
-gunakan titik koma [@santi2021; @afdhaliah2024]. Untuk sitasi dalam kalimat, tulis
-@santi2021 dengan tanda `@` tanpa kurung siku.
+TODO: tulis latar belakang. Contoh sitasi dalam kurung: desain penelitian dipilih sesuai
+pertanyaan penelitian [@creswell2023]. Untuk dua sumber sekaligus, pisahkan dengan titik koma
+[@creswell2023; @wickham2023]. Untuk sitasi dalam kalimat, tulis
+Creswell dan Creswell [-@creswell2023] (tanda `-` menyembunyikan nama penulis dan hanya
+menampilkan tahun). Hapus dua contoh ini dan ganti dengan sumber Anda sendiri.
 
 ## 1.2 Rumusan Masalah
 

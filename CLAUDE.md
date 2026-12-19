@@ -8,7 +8,7 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 - Sitasi dan daftar pustaka memakai **APA 7** (`pandoc/apa.csl`), dengan `lang: id-ID` agar
   "et al." menjadi "dkk." dan "and" menjadi "dan".
 - Sitasi di teks ditulis `[@kunci]` atau `[@kunci1; @kunci2]`. Jangan menulis sitasi manual
-  seperti "(Santi, 2021)", karena tidak akan masuk ke daftar pustaka.
+  seperti "(Creswell, 2023)", karena tidak akan masuk ke daftar pustaka.
 
 ## Referensi (aturan paling penting)
 - **Batas usia sumber: 5 tahun** dari tahun penulisan, yaitu `tahun_penulisan - 5` sampai sekarang.
@@ -53,6 +53,6 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 python3 tasks.py docx             # naskah.md -> output/naskah.docx   (Windows: py tasks.py docx)
 python3 tasks.py reference        # buat pandoc/reference.docx (sekali saja, lalu atur gayanya)
 python3 tasks.py cek-referensi    # tandai referensi yang melewati batas usia
-python3 tasks.py hayami           # contoh hitung nilai tambah (analisis/nilai_tambah_hayami.py)
+python3 tasks.py analisis         # jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)
 ```
 Pengguna macOS/Linux boleh memakai `make docx` dan sejenisnya (pembungkus untuk `tasks.py`).
