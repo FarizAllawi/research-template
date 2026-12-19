@@ -4,6 +4,7 @@ Pemakaian:
     python3 tasks.py <perintah>        (Windows: py tasks.py <perintah>)
 
 Perintah:
+    setup             buat .venv dan pasang paket dari requirements.txt (sekali saja)
     docx              draft/naskah.md -> output/naskah.docx
     reference         buat pandoc/reference.docx (sekali saja)
     cek-referensi     tandai referensi yang terlalu lama atau belum dibaca penuh
@@ -24,6 +25,8 @@ BIB = Path("refs/library.bib")
 CSL = Path("pandoc/apa.csl")
 REFDOC = Path("pandoc/reference.docx")
 OUT = Path("output/naskah.docx")
+VENV = Path(".venv")
+REQUIREMENTS = Path("requirements.txt")
 
 MAKS_USIA_DEFAULT = 5  # tahun; samakan dengan aturan dosen/kampus
 
@@ -39,6 +42,13 @@ def _jalankan(cmd):
     return subprocess.run(cmd, cwd=ROOT).returncode
 
 
+def _python_venv():
+    """Path interpreter Python di .venv (Windows: Scripts/python.exe), atau None bila belum dibuat."""
+    sub = Path("Scripts") / "python.exe" if platform.system() == "Windows" else Path("bin") / "python"
+    path = ROOT / VENV / sub
+    return path if path.exists() else None
+
+
 def _cari_pandoc():
     path = shutil.which("pandoc")
     if path:
@@ -48,6 +58,25 @@ def _cari_pandoc():
     print(f"Pasang dengan:  {hint}", file=sys.stderr)
     print("Lalu buka terminal baru dan ulangi perintah ini.", file=sys.stderr)
     return None
+
+
+def cmd_setup(_args):
+    if _python_venv() is None:
+        print(f"Membuat lingkungan Python di {VENV}/ ...")
+        code = _jalankan([sys.executable, "-m", "venv", str(VENV)])
+        if code != 0:
+            print("Gagal membuat venv. Di Debian/Ubuntu pasang dulu:  sudo apt install python3-venv",
+                  file=sys.stderr)
+            return code
+    py = _python_venv()
+    if py is None:
+        print(f"Interpreter tidak ditemukan di {VENV}/. Hapus folder itu lalu coba lagi.", file=sys.stderr)
+        return 2
+    print(f"Memasang paket dari {REQUIREMENTS} ...")
+    code = _jalankan([str(py), "-m", "pip", "install", "-r", str(REQUIREMENTS)])
+    if code == 0:
+        print("Selesai. Lingkungan siap; perintah analisis otomatis memakai .venv.")
+    return code
 
 
 def cmd_reference(_args):
@@ -95,7 +124,12 @@ def cmd_cek(args):
 
 
 def cmd_analisis(_args):
-    return _jalankan([sys.executable, "-I", "analisis/contoh_analisis.py"])
+    py = _python_venv()
+    if py is None:
+        print("Lingkungan Python belum dibuat. Jalankan dulu:  python3 tasks.py setup", file=sys.stderr)
+        print("(Windows: py tasks.py setup)", file=sys.stderr)
+        return 2
+    return _jalankan([str(py), "-I", "analisis/contoh_analisis.py"])
 
 
 def main(argv):
@@ -106,6 +140,7 @@ def main(argv):
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="perintah", required=True)
+    sub.add_parser("setup", help="buat .venv dan pasang requirements.txt").set_defaults(fn=cmd_setup)
     sub.add_parser("docx", help="naskah.md -> output/naskah.docx").set_defaults(fn=cmd_docx)
     sub.add_parser("reference", help="buat pandoc/reference.docx").set_defaults(fn=cmd_reference)
     cek = sub.add_parser("cek-referensi", help="periksa usia dan status referensi")

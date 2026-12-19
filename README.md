@@ -43,6 +43,20 @@ Anda butuh **Python 3** dan **Pandoc** (versi 2.11 ke atas).
 Setelah memasang, **tutup dan buka terminal baru** agar perintahnya dikenali.
 Cek dengan `pandoc --version` dan `python3 --version` (di Windows: `py --version`).
 
+Di Debian/Ubuntu, pasang juga `sudo apt install python3-venv` (untuk membuat lingkungan Python).
+Disarankan Python 3.11–3.13; versi yang terlalu baru kadang belum punya paket siap pakai.
+
+Buat lingkungan Python proyek (memasang paket dari `requirements.txt` ke folder `.venv/`,
+tidak menyentuh Python sistem):
+
+```
+python3 tasks.py setup            # Windows: py tasks.py setup
+```
+
+Anda tidak perlu mengaktifkan `.venv` secara manual: perintah `tasks.py` otomatis memakainya.
+Kalau ingin memakainya langsung di terminal, aktifkan dengan `source .venv/bin/activate`
+(macOS/Linux) atau `.venv\Scripts\Activate.ps1` (Windows PowerShell).
+
 Lalu buat dokumen acuan gaya:
 
 ```
@@ -59,7 +73,8 @@ Semua naskah berikutnya mengikuti gaya itu.
 2. **Referensi:** hapus dua contoh di `refs/library.bib` dan isi dengan sumber Anda.
 3. **Aturan untuk Claude:** sesuaikan `CLAUDE.md` (batas usia referensi, bahasa, aturan bidang Anda).
 4. **Analisis:** ganti `analisis/contoh_analisis.py` dengan skrip analisis Anda (Python, R, dsb.)
-   dan taruh data mentah di `data/raw/`.
+   dan taruh data mentah di `data/raw/`. Butuh paket tambahan? Tulis di `requirements.txt`
+   lalu jalankan `python3 tasks.py setup` lagi.
 5. **Bahasa:** ubah `lang: id-ID` di `draft/naskah.md` (mis. `en-US`) bila menulis bukan dalam
    bahasa Indonesia. Heading "Daftar Pustaka" ikut diubah manual.
 6. **Gaya sitasi:** tidak harus APA. Unduh berkas `.csl` gaya lain dari
@@ -70,6 +85,7 @@ Semua naskah berikutnya mengikuti gaya itu.
 
 | Tujuan | macOS / Linux | Windows |
 |---|---|---|
+| Siapkan lingkungan Python (sekali) | `python3 tasks.py setup` | `py tasks.py setup` |
 | Buat `.docx` dari naskah | `python3 tasks.py docx` | `py tasks.py docx` |
 | Cek usia dan status referensi | `python3 tasks.py cek-referensi` | `py tasks.py cek-referensi` |
 | Jalankan analisis | `python3 tasks.py analisis` | `py tasks.py analisis` |
@@ -96,7 +112,8 @@ Plugin sitasi di dalam Word/ONLYOFFICE tidak diperlukan, karena sitasi dibuat ol
 
 ```
 CLAUDE.md             aturan yang dibaca Claude (gaya sitasi, batas usia sumber, larangan mengarang)
-tasks.py              pelari tugas lintas platform (docx, reference, cek-referensi, analisis)
+tasks.py              pelari tugas lintas platform (setup, docx, reference, cek-referensi, analisis)
+requirements.txt      daftar paket Python untuk analisis (dipasang ke .venv/ oleh `setup`)
 Makefile              pembungkus tipis untuk tasks.py (macOS/Linux)
 draft/naskah.md       naskah (edit di sini)
 refs/library.bib      daftar referensi

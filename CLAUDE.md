@@ -29,6 +29,10 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 ## Alur kerja
 - Edit **hanya** `draft/naskah.md`. Jangan mengedit `.docx` di `output/` lewat tangan.
 - Bangun hasil dengan `python3 tasks.py docx`. File `output/naskah.docx` adalah hasil jadi dan boleh ditimpa.
+- **Lingkungan Python:** semua paket analisis tinggal di `.venv/` (dibuat oleh
+  `python3 tasks.py setup` dari `requirements.txt`). Tambahkan paket baru ke `requirements.txt`
+  lalu jalankan `setup` lagi. Jangan `pip install` ke Python sistem. Jalankan skrip analisis lewat
+  `tasks.py` atau interpreter di `.venv/`, bukan `python` sistem.
 - Proyek ini harus tetap berjalan di Windows, macOS, dan Linux: gunakan `tasks.py` (Python murni),
   `pathlib`, dan daftar argumen pada `subprocess`. Jangan menambah skrip bash/PowerShell atau
   perintah khusus satu OS (`rm -rf`, `cp -r`) ke alur kerja.
@@ -50,6 +54,7 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 
 ## Perintah
 ```
+python3 tasks.py setup            # buat .venv dan pasang requirements.txt (sekali; ulangi bila paket bertambah)
 python3 tasks.py docx             # naskah.md -> output/naskah.docx   (Windows: py tasks.py docx)
 python3 tasks.py reference        # buat pandoc/reference.docx (sekali saja, lalu atur gayanya)
 python3 tasks.py cek-referensi    # tandai referensi yang melewati batas usia

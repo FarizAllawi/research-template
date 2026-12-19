@@ -1,0 +1,11 @@
+# Paket Python untuk analisis. Tambahkan paket yang Anda butuhkan di sini (satu per baris),
+# lalu jalankan:  python3 tasks.py setup      (Windows: py tasks.py setup)
+# Paket dipasang ke .venv/ di folder proyek ini, bukan ke Python sistem.
+#
+# Contoh paket lain yang sering dipakai (hapus tanda # untuk mengaktifkan):
+# scipy>=1.11
+# statsmodels>=0.14
+# matplotlib>=3.8
+# openpyxl>=3.1      # membaca/menulis Excel
+
+pandas>=2.2

@@ -20,7 +20,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.12"
 
       - name: Pasang Pandoc (Linux)
         if: runner.os == 'Linux'
@@ -39,7 +39,10 @@ jobs:
           python --version
           pandoc --version
 
-      - name: Contoh analisis
+      - name: Siapkan lingkungan Python (.venv)
+        run: python tasks.py setup
+
+      - name: Contoh analisis (memakai .venv)
         run: python tasks.py analisis
 
       # --maks 50 supaya contoh referensi tidak "kedaluwarsa" seiring waktu; yang diuji adalah skripnya.

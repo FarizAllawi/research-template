@@ -6,6 +6,9 @@ output/*
 refs/pdf/*
 !refs/pdf/.gitkeep
 
+# Lingkungan Python lokal (dibuat ulang oleh `tasks.py setup`)
+.venv/
+
 # Berkas sementara editor
 .~lock.*
 ~$*
