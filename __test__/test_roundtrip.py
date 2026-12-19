@@ -22,9 +22,12 @@ def selisih(a, b, maks=30):
     return "".join(baris[:maks]) + ("..." if len(baris) > maks else "")
 
 
-def tanpa_tata_letak_tabel(teks):
-    """Samakan spasi/garis tata letak tabel Markdown. Pandoc menghitung ulang lebar kolom dari docx hasil
-    ekspor, jadi jumlah spasi dan tanda hubung di tabel bergeser sedikit; isi selnya tidak."""
+def tanpa_variasi_pandoc(teks):
+    """Samakan dua hal yang berbeda antar versi/putaran Pandoc tetapi bukan isi naskah:
+    1. spasi/garis tata letak tabel Markdown (Pandoc menghitung ulang lebar kolom dari docx hasil ekspor);
+    2. nama jangkar tautan internal: Pandoc 3.14+ menulis tautan docx dengan jangkar ber-hash
+       (#ref-creswell2023 -> #_3aefb93...), sedangkan 3.11 mempertahankan namanya. Teks tautannya tetap dibandingkan."""
+    teks = re.sub(r"\]\(#[^)\s]+\)", "](#jangkar)", teks)
     baris = []
     for b in teks.splitlines():
         if re.fullmatch(r"\s+-{3,}(?: +-{3,})*", b):
@@ -124,7 +127,7 @@ class AlurBolakBalik:
         """Mengimpor hasil ekspor harus menghasilkan naskah yang sama persis dengan impor pertama."""
         self.assertEqual(list(self.naskah1), list(self.naskah2), "nama berkas berubah di putaran kedua")
         for nama in self.naskah1:
-            a, b = tanpa_tata_letak_tabel(self.naskah1[nama]), tanpa_tata_letak_tabel(self.naskah2[nama])
+            a, b = tanpa_variasi_pandoc(self.naskah1[nama]), tanpa_variasi_pandoc(self.naskah2[nama])
             self.assertEqual(a, b, f"{nama} berubah di putaran kedua:\n" + selisih(a, b))
 
     def test_laporan_memuat_bagian_tidak_terbawa(self):

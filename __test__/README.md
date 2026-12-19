@@ -34,7 +34,8 @@ Untuk tiap fixture, di salinan proyek di `.hasil/<NamaKelas>/proyek/`:
 4. **Impor ekspor itu sekali lagi** (dengan nama berkas sumber): naskah harus identik dengan impor pertama.
 
 Yang sengaja dikecualikan dari perbandingan: paragraf daftar isi/tabel/gambar (dibuang `impor` karena dibuat ulang
-oleh Word lewat Update Field), spasi tata letak tabel Markdown, dan gaya sampul (`Sampul*`, hilang menjadi teks biasa,
+oleh Word lewat Update Field), spasi tata letak tabel Markdown, nama jangkar tautan internal (Pandoc 3.14+ menulisnya ber-hash,
+3.11 tidak), dan gaya sampul (`Sampul*`, hilang menjadi teks biasa,
 sesuai laporan `impor`).
 
 ## Yang belum diuji
