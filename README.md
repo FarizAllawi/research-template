@@ -108,5 +108,8 @@ Debian/Ubuntu `sudo apt install poppler-utils`.
   pada `output/naskah.docx`.
 - **Gaya APA 7:** `apa.csl` berasal dari repositori resmi CSL (citation-style-language/styles).
   Cocokkan sesekali dengan pedoman kampus.
-- **Sitasi bahasa Indonesia:** `lang: id-ID` di naskah dimaksudkan agar istilah seperti "dkk." dan
-  "dan" dipakai otomatis. Periksa hasilnya pada pembuatan pertama.
+- **Sitasi bahasa Indonesia:** `lang: id-ID` di naskah membuat sitasi dalam kurung memakai "dkk."
+  (contoh: `(Afdhaliah dkk., 2024)`). Sudah diuji di Windows, macOS, dan Linux lewat CI.
+- **Sitasi dalam kalimat:** `@santi2021` menghasilkan "Santi & Wahyudi (2021)", sedangkan APA 7
+  meminta "dan" pada sitasi naratif. Tulis manual: `Santi dan Wahyudi [-@santi2021]`
+  (tanda `-` menyembunyikan nama penulis dan hanya menampilkan tahun).
