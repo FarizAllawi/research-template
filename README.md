@@ -1,6 +1,6 @@
 # Template Penelitian (Markdown → Word, sitasi APA 7)
 
-Template untuk menulis makalah, laporan, skripsi, atau artikel dari bidang apa pun: naskah
+Template untuk menulis makalah, skripsi, tesis, laporan, atau artikel dari bidang apa pun: naskah
 ditulis dalam Markdown, sitasi dikelola lewat file `.bib`, lalu dibuat menjadi `.docx` dengan satu
 perintah dan dirapikan di Word atau ONLYOFFICE. Berjalan di **Windows, macOS, dan Linux**, dan
 dirancang untuk bekerja bersama Claude Code (aturannya ada di `CLAUDE.md`).
@@ -67,9 +67,33 @@ Buka `pandoc/reference.docx` di Word/ONLYOFFICE, atur gaya sesuai pedoman instit
 (font, ukuran, spasi, margin, gaya Heading 1–3), lalu simpan dengan nama yang sama.
 Semua naskah berikutnya mengikuti gaya itu.
 
+## Pilih mode: makalah atau skripsi/tesis
+
+| | Makalah | Skripsi / tesis |
+|---|---|---|
+| Naskah | satu berkas `draft/naskah.md` | satu berkas per bab di `draft/tugas-akhir/` |
+| Perintah | `python3 tasks.py docx` | `python3 tasks.py tugas-akhir` (alias `skripsi`, `tesis`) |
+| Hasil | `output/naskah.docx` | `output/tugas-akhir.docx` |
+
+Pakai salah satu, lalu hapus mode yang tidak dipakai (`draft/naskah.md` atau `draft/tugas-akhir/`).
+
+Mode skripsi/tesis menggabungkan berkas berurutan nama: `00-depan` (judul, kata pengantar, abstrak,
+daftar isi/tabel/gambar), `01`–`05` (Bab I–V), `06-daftar-pustaka`, `99-lampiran`. Tambah atau pecah
+bab dengan membuat berkas berawalan angka, misalnya `04b-hasil-lanjutan.md`. Tiap bab diawali
+pemisah halaman. Kerangka subbab mengikuti struktur umum; sesuaikan dengan pedoman kampus Anda.
+
+Yang dikerjakan manual di Word/ONLYOFFICE setelah `docx` jadi:
+
+- **Daftar isi, daftar tabel, daftar gambar:** field Word. Klik kanan → Update Field (Perbarui
+  Bidang), atau tekan F9 setelah memilihnya. Daftar tabel/gambar mengambil gaya keterangan
+  bawaan Pandoc; tulis nomornya sendiri di keterangan ("Tabel 4.1 ...").
+- **Sampul, halaman pengesahan, nomor halaman** (romawi untuk bagian depan, angka untuk isi).
+- **Rujukan silang** ("lihat Tabel 3.2") ditulis manual; belum ada penomoran otomatis.
+
 ## Menyesuaikan template untuk penelitian Anda
 
-1. **Naskah:** edit judul dan isi di `draft/naskah.md`. Ubah struktur bab sesuai kebutuhan.
+1. **Naskah:** edit judul dan isi di `draft/naskah.md` (makalah) atau berkas di
+   `draft/tugas-akhir/` (skripsi/tesis). Ubah struktur bab sesuai kebutuhan.
 2. **Referensi:** hapus dua contoh di `refs/library.bib` dan isi dengan sumber Anda.
 3. **Aturan untuk Claude:** sesuaikan `CLAUDE.md` (batas usia referensi, bahasa, aturan bidang Anda).
 4. **Analisis:** ganti `analisis/contoh_analisis.py` dengan skrip analisis Anda (Python, R, dsb.)
@@ -86,11 +110,12 @@ Semua naskah berikutnya mengikuti gaya itu.
 | Tujuan | macOS / Linux | Windows |
 |---|---|---|
 | Siapkan lingkungan Python (sekali) | `python3 tasks.py setup` | `py tasks.py setup` |
-| Buat `.docx` dari naskah | `python3 tasks.py docx` | `py tasks.py docx` |
+| Buat `.docx` makalah | `python3 tasks.py docx` | `py tasks.py docx` |
+| Buat `.docx` skripsi/tesis | `python3 tasks.py tugas-akhir` | `py tasks.py tugas-akhir` |
 | Cek usia dan status referensi | `python3 tasks.py cek-referensi` | `py tasks.py cek-referensi` |
 | Jalankan analisis | `python3 tasks.py analisis` | `py tasks.py analisis` |
 
-Hasilnya ada di `output/naskah.docx`. Pengguna macOS/Linux yang punya `make` bisa memakai
+Hasilnya ada di `output/` (`naskah.docx` atau `tugas-akhir.docx`). Pengguna macOS/Linux yang punya `make` bisa memakai
 `make docx`, `make cek-referensi`, dan seterusnya (pembungkus untuk `tasks.py`).
 
 `cek-referensi` memakai tahun berjalan sebagai tahun penulisan dan batas usia sumber 5 tahun.
@@ -113,10 +138,11 @@ Plugin sitasi di dalam Word/ONLYOFFICE tidak diperlukan, karena sitasi dibuat ol
 ```
 CLAUDE.md             aturan yang dibaca Claude (gaya sitasi, batas usia sumber, larangan mengarang)
 .claude/skills/       skill agen: verifikasi-referensi (cara mencari dan memverifikasi sumber)
-tasks.py              pelari tugas lintas platform (setup, docx, reference, cek-referensi, analisis)
+tasks.py              pelari tugas lintas platform (setup, docx, tugas-akhir, reference, cek-referensi, analisis)
 requirements.txt      daftar paket Python untuk analisis (dipasang ke .venv/ oleh `setup`)
 Makefile              pembungkus tipis untuk tasks.py (macOS/Linux)
-draft/naskah.md       naskah (edit di sini)
+draft/naskah.md       naskah makalah (edit di sini)
+draft/tugas-akhir/    naskah skripsi/tesis, satu berkas per bab
 refs/library.bib      daftar referensi
 refs/pdf/             PDF jurnal (tidak masuk git)
 data/raw/             data mentah (jangan diubah); berisi contoh_data.csv untuk contoh
@@ -152,7 +178,7 @@ Debian/Ubuntu `sudo apt install poppler-utils`.
 ## Yang perlu diperiksa manual
 
 - **Nomor halaman, daftar isi, sampul:** Pandoc tidak membuatnya. Tambahkan di Word/ONLYOFFICE
-  pada `output/naskah.docx`.
+  pada berkas `.docx` di `output/`.
 - **Gaya APA 7:** `apa.csl` berasal dari repositori resmi CSL (citation-style-language/styles).
   Cocokkan sesekali dengan pedoman institusi Anda.
 - **Sitasi bahasa Indonesia:** `lang: id-ID` membuat sitasi dalam kurung memakai "dkk."

@@ -29,8 +29,15 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
   "dalam" dan lebih baik dicari sumber aslinya.
 
 ## Alur kerja
-- Edit **hanya** `draft/naskah.md`. Jangan mengedit `.docx` di `output/` lewat tangan.
-- Bangun hasil dengan `python3 tasks.py docx`. File `output/naskah.docx` adalah hasil jadi dan boleh ditimpa.
+- Ada dua mode naskah. **Makalah:** edit hanya `draft/naskah.md`, bangun dengan
+  `python3 tasks.py docx` → `output/naskah.docx`. **Skripsi/tesis:** edit berkas per bab di
+  `draft/tugas-akhir/` (`00-depan`, `01`–`05` bab, `06-daftar-pustaka`, `99-lampiran`; urutan mengikuti
+  nama berkas), bangun dengan `python3 tasks.py tugas-akhir` → `output/tugas-akhir.docx`.
+  Pakai salah satu mode sesuai proyek; abaikan mode yang lain.
+- Jangan mengedit `.docx` di `output/` lewat tangan; berkas itu hasil jadi dan boleh ditimpa.
+- Daftar isi, daftar tabel, dan daftar gambar di mode skripsi/tesis berupa field Word: pengguna
+  memperbaruinya (klik kanan → Update Field). Nomor tabel/gambar ditulis manual di keterangannya.
+  Sampul, pengesahan, dan nomor halaman romawi/angka dikerjakan pengguna di Word.
 - **Lingkungan Python:** semua paket analisis tinggal di `.venv/` (dibuat oleh
   `python3 tasks.py setup` dari `requirements.txt`). Tambahkan paket baru ke `requirements.txt`
   lalu jalankan `setup` lagi. Jangan `pip install` ke Python sistem. Jalankan skrip analisis lewat
@@ -57,7 +64,8 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 ## Perintah
 ```
 python3 tasks.py setup            # buat .venv dan pasang requirements.txt (sekali; ulangi bila paket bertambah)
-python3 tasks.py docx             # naskah.md -> output/naskah.docx   (Windows: py tasks.py docx)
+python3 tasks.py docx             # makalah: naskah.md -> output/naskah.docx   (Windows: py tasks.py docx)
+python3 tasks.py tugas-akhir      # skripsi/tesis: draft/tugas-akhir/*.md -> output/tugas-akhir.docx
 python3 tasks.py reference        # buat pandoc/reference.docx (sekali saja, lalu atur gayanya)
 python3 tasks.py cek-referensi    # tandai referensi yang melewati batas usia
 python3 tasks.py analisis         # jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)

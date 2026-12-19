@@ -3,10 +3,10 @@
 
 PYTHON ?= python3
 
-.PHONY: setup docx reference cek-referensi analisis help
+.PHONY: setup docx tugas-akhir reference cek-referensi analisis help
 
 help:
 	@$(PYTHON) tasks.py --help
 
-setup docx reference cek-referensi analisis:
+setup docx tugas-akhir reference cek-referensi analisis:
 	@$(PYTHON) tasks.py $@

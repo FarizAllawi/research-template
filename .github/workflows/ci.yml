@@ -64,7 +64,27 @@ jobs:
           assert "SAGE Publications" in teks, "daftar pustaka tidak muncul"
           print("OK: sitasi dan daftar pustaka ada")
 
+      - name: Buat docx skripsi/tesis
+        run: python tasks.py tugas-akhir
+
+      - name: Periksa isi docx skripsi/tesis
+        shell: python
+        run: |
+          import re, zipfile
+          xml = zipfile.ZipFile("output/tugas-akhir.docx").read("word/document.xml").decode("utf-8")
+          teks = re.sub(r"<[^>]+>", "", xml)
+          for judul in ["KATA PENGANTAR", "ABSTRAK", "BAB I PENDAHULUAN", "BAB II TINJAUAN PUSTAKA",
+                        "BAB III METODE PENELITIAN", "BAB IV HASIL DAN PEMBAHASAN", "BAB V PENUTUP",
+                        "DAFTAR PUSTAKA", "LAMPIRAN"]:
+              assert judul in teks, f"bagian tidak ada: {judul}"
+          urutan = [teks.index(j) for j in ["BAB I PENDAHULUAN", "BAB V PENUTUP", "DAFTAR PUSTAKA", "LAMPIRAN"]]
+          assert urutan == sorted(urutan), "urutan bagian salah"
+          assert xml.count("TOC \\") >= 3, "field daftar isi/tabel/gambar tidak ada"
+          assert xml.count('w:type="page"') >= 9, "pemisah halaman kurang"
+          assert "Creswell" in teks and "SAGE Publications" in teks, "sitasi/daftar pustaka tidak muncul"
+          print("OK: struktur skripsi/tesis lengkap")
+
       - uses: actions/upload-artifact@v4
         with:
           name: naskah-${{ runner.os }}
-          path: output/naskah.docx
+          path: output/*.docx

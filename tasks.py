@@ -5,7 +5,9 @@ Pemakaian:
 
 Perintah:
     setup             buat .venv dan pasang paket dari requirements.txt (sekali saja)
-    docx              draft/naskah.md -> output/naskah.docx
+    docx              makalah: draft/naskah.md -> output/naskah.docx
+    tugas-akhir       skripsi/tesis: gabungkan draft/tugas-akhir/*.md -> output/tugas-akhir.docx
+                      (alias: skripsi, tesis)
     reference         buat pandoc/reference.docx (sekali saja)
     cek-referensi     tandai referensi yang terlalu lama atau belum dibaca penuh
     analisis          jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)
@@ -25,6 +27,8 @@ BIB = Path("refs/library.bib")
 CSL = Path("pandoc/apa.csl")
 REFDOC = Path("pandoc/reference.docx")
 OUT = Path("output/naskah.docx")
+TUGAS_AKHIR_DIR = Path("draft/tugas-akhir")  # skripsi/tesis: satu berkas per bab
+OUT_TUGAS_AKHIR = Path("output/tugas-akhir.docx")
 VENV = Path(".venv")
 REQUIREMENTS = Path("requirements.txt")
 
@@ -92,7 +96,8 @@ def cmd_reference(_args):
     return code
 
 
-def cmd_docx(args):
+def _bangun_docx(args, masukan, keluaran, folder_sumber):
+    """Jalankan Pandoc: gabungkan berkas `masukan` (berurutan) menjadi `keluaran` (.docx)."""
     pandoc = _cari_pandoc()
     if not pandoc:
         return 2
@@ -100,20 +105,34 @@ def cmd_docx(args):
         code = cmd_reference(args)
         if code != 0:
             return code
-    (ROOT / OUT).parent.mkdir(parents=True, exist_ok=True)
-    resource_path = os.pathsep.join(["draft", "."])  # ';' di Windows, ':' di macOS/Linux
+    (ROOT / keluaran).parent.mkdir(parents=True, exist_ok=True)
+    resource_path = os.pathsep.join([*folder_sumber, "."])  # ';' di Windows, ':' di macOS/Linux
     code = _jalankan([
-        pandoc, str(NASKAH),
+        pandoc, *[str(m) for m in masukan],
         "--citeproc",
         f"--bibliography={BIB}",
         f"--csl={CSL}",
         f"--reference-doc={REFDOC}",
         f"--resource-path={resource_path}",
-        "-o", str(OUT),
+        "-o", str(keluaran),
     ])
     if code == 0:
-        print(f"Selesai: {OUT}")
+        print(f"Selesai: {keluaran}")
     return code
+
+
+def cmd_docx(args):
+    return _bangun_docx(args, [NASKAH], OUT, ["draft"])
+
+
+def cmd_tugas_akhir(args):
+    berkas = sorted((ROOT / TUGAS_AKHIR_DIR).glob("*.md"))
+    if not berkas:
+        print(f"Tidak ada berkas .md di {TUGAS_AKHIR_DIR}/", file=sys.stderr)
+        return 2
+    print("Menggabungkan:", ", ".join(b.name for b in berkas))
+    return _bangun_docx(args, [TUGAS_AKHIR_DIR / b.name for b in berkas], OUT_TUGAS_AKHIR,
+                        [str(TUGAS_AKHIR_DIR), "draft"])
 
 
 def cmd_cek(args):
@@ -141,7 +160,10 @@ def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="perintah", required=True)
     sub.add_parser("setup", help="buat .venv dan pasang requirements.txt").set_defaults(fn=cmd_setup)
-    sub.add_parser("docx", help="naskah.md -> output/naskah.docx").set_defaults(fn=cmd_docx)
+    sub.add_parser("docx", help="makalah: naskah.md -> output/naskah.docx").set_defaults(fn=cmd_docx)
+    sub.add_parser("tugas-akhir", aliases=["skripsi", "tesis"],
+                   help="skripsi/tesis: draft/tugas-akhir/*.md -> output/tugas-akhir.docx"
+                   ).set_defaults(fn=cmd_tugas_akhir)
     sub.add_parser("reference", help="buat pandoc/reference.docx").set_defaults(fn=cmd_reference)
     cek = sub.add_parser("cek-referensi", help="periksa usia dan status referensi")
     cek.add_argument("--tahun", type=int, default=date.today().year, help="tahun penulisan (default: tahun ini)")
