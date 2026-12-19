@@ -2,7 +2,7 @@
 
 Pemakaian:  python3 scripts/cek_docx.py <makalah|jurnal|tugas-akhir> [--gaya apa|mla]
 
-Memastikan font gaya Times New Roman, format (ukuran, spasi, margin, warna judul), bagian wajib ada dan berurutan, sitasi dan daftar pustaka muncul, dan untuk
+Memastikan font gaya Times New Roman, format (ukuran, spasi, margin, warna judul), sampul, bagian wajib ada dan berurutan, sitasi dan daftar pustaka muncul, dan untuk
 tugas-akhir: field daftar isi/tabel/gambar serta pemisah halaman. Keluar dengan kode 1 bila gagal.
 """
 import argparse
@@ -25,6 +25,9 @@ BAGIAN = {
                     "BAB II TINJAUAN PUSTAKA", "BAB III METODE PENELITIAN", "BAB IV HASIL DAN PEMBAHASAN",
                     "BAB V PENUTUP", "DAFTAR PUSTAKA", "LAMPIRAN"],
 }
+# Sampul (hanya makalah dan tugas-akhir): judul, logo, nama-NIM, fakultas, kampus, tahun.
+JUDUL_SAMPUL = {"makalah": "JUDUL MAKALAH", "tugas-akhir": "JUDUL SKRIPSI/TESIS"}
+IDENTITAS_SAMPUL = ["NAMA MAHASISWA - NIM", "NAMA FAKULTAS", "NAMA KAMPUS/UNIVERSITAS"]
 MIN_PEMISAH_HALAMAN = {"tugas-akhir": 9}
 
 
@@ -78,6 +81,21 @@ def periksa_format(arsip):
     return masalah
 
 
+def periksa_sampul(arsip, xml, kategori):
+    """Sampul: judul, logo (gambar), nama-NIM, fakultas, kampus, lalu tahun, berurutan."""
+    if kategori not in JUDUL_SAMPUL:
+        return []
+    if not any(n.startswith("word/media/") for n in arsip.namelist()):
+        return ["logo sampul tidak tertanam (assets/logo-kampus.png)"]
+    urutan = [JUDUL_SAMPUL[kategori], "<w:drawing", *IDENTITAS_SAMPUL]
+    posisi = [xml.find(x) for x in urutan]
+    if -1 in posisi or posisi != sorted(posisi):
+        return [f"urutan sampul salah atau tidak lengkap: {urutan}"]
+    if not re.search(r">\d{4}<", xml[posisi[-1]:posisi[-1] + 1500]):
+        return ["tahun tidak ada setelah nama kampus di sampul"]
+    return []
+
+
 def periksa_gaya(teks, gaya):
     """Daftar pustaka harus berbentuk gaya yang diminta: APA memakai inisial, MLA nama depan lengkap."""
     if gaya == "apa" and "Creswell, J. W." not in teks:
@@ -96,7 +114,8 @@ def periksa(kategori, gaya=GAYA_DEFAULT):
     arsip = zipfile.ZipFile(path)
     xml = arsip.read("word/document.xml").decode("utf-8")
     teks = re.sub(r"<[^>]+>", "", xml)
-    masalah = periksa_font(arsip) + periksa_format(arsip) + periksa_gaya(teks, gaya)
+    masalah = (periksa_font(arsip) + periksa_format(arsip) + periksa_sampul(arsip, xml, kategori)
+               + periksa_gaya(teks, gaya))
     posisi = []
     for judul in BAGIAN[kategori]:
         idx = teks.find(judul)

@@ -43,7 +43,11 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 - Jangan mengedit `.docx` di `output/` lewat tangan; berkas itu hasil jadi dan boleh ditimpa.
 - Daftar isi, daftar tabel, dan daftar gambar di mode skripsi/tesis berupa field Word: pengguna
   memperbaruinya (klik kanan → Update Field). Nomor tabel/gambar ditulis manual di keterangannya.
-  Sampul, pengesahan, dan nomor halaman romawi/angka dikerjakan pengguna di Word.
+  Pengesahan dan nomor halaman romawi/angka dikerjakan pengguna di Word.
+- Sampul `makalah` dan `tugas-akhir` (judul, logo, nama - NIM, fakultas, kampus, tahun; urutan itu
+  tetap) ada di awal `draft/makalah/naskah.md` dan `draft/tugas-akhir/00-depan.md`, memakai gaya
+  `Sampul*` dan logo `assets/logo-kampus.png` (placeholder ACME; pengguna menggantinya). Jangan
+  mengubah urutan atau menghapus sampul tanpa diminta; CI memeriksanya.
 - **Lingkungan Python:** semua paket analisis tinggal di `.venv/` (dibuat oleh
   `python3 tasks.py setup` dari `requirements.txt`). Tambahkan paket baru ke `requirements.txt`
   lalu jalankan `setup` lagi. Jangan `pip install` ke Python sistem. Jalankan skrip analisis lewat

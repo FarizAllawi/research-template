@@ -24,6 +24,14 @@ GAYA_UKURAN = ("Title", "TitleChar", "Subtitle", "SubtitleChar", "Author", "Date
                *(f"Heading{i}" for i in range(1, 4)), *(f"Heading{i}Char" for i in range(1, 4)))
 GAYA_SPASI_TUNGGAL = ("Compact", "Caption", "BlockText", "FootnoteBlockText", "Abstract", "AbstractTitle")
 
+# Gaya sampul (dipakai lewat ::: {custom-style="Sampul"} di naskah): rata tengah, spasi tunggal.
+# (id, nama, tebal, jarak sebelum, jarak sesudah) dalam twip.
+GAYA_SAMPUL = (
+    ("SampulJudul", "Sampul Judul", True, 1134, 1701),  # mulai 2 cm dari margin atas, jarak 3 cm ke logo
+    ("SampulLogo", "Sampul Logo", False, 0, 3402),  # jarak 6 cm ke identitas
+    ("Sampul", "Sampul", True, 0, 360),
+)
+
 _ATRIBUT = re.compile(r'(w:\w+)="([^"]*)"')
 
 
@@ -115,7 +123,22 @@ def format_gaya(xml):
     # Daftar pustaka dan catatan kaki: spasi tunggal, jarak antarentri 6 pt.
     xml = _gaya(xml, "Bibliography", lambda i: _atur_spasi(i, after=JARAK_PARAGRAF_TWIP, line=SPASI_TUNGGAL,
                                                            lineRule="auto"))
-    return _gaya(xml, "FootnoteText", lambda i: _atur_spasi(i, after=0, line=SPASI_TUNGGAL, lineRule="auto"))
+    xml = _gaya(xml, "FootnoteText", lambda i: _atur_spasi(i, after=0, line=SPASI_TUNGGAL, lineRule="auto"))
+    return tambah_gaya_sampul(xml)
+
+
+def tambah_gaya_sampul(xml):
+    """Tambahkan gaya paragraf sampul (rata tengah) bila belum ada."""
+    baru = ""
+    for gaya_id, nama, tebal, sebelum, sesudah in GAYA_SAMPUL:
+        if f'w:styleId="{gaya_id}"' in xml:
+            continue
+        rpr = "<w:rPr><w:b/><w:bCs/></w:rPr>" if tebal else ""
+        baru += (f'<w:style w:type="paragraph" w:customStyle="1" w:styleId="{gaya_id}">'
+                 f'<w:name w:val="{nama}"/><w:basedOn w:val="Normal"/><w:qFormat/>'
+                 f'<w:pPr><w:spacing w:before="{sebelum}" w:after="{sesudah}" '
+                 f'w:line="{SPASI_TUNGGAL}" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>{rpr}</w:style>')
+    return xml.replace("</w:styles>", baru + "</w:styles>", 1)
 
 
 def format_halaman(xml):

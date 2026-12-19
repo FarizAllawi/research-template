@@ -106,7 +106,7 @@ berurutan nama berkas, jadi naskah panjang boleh dipecah (`01-...md`, `02-...md`
 IMRaD; urutan bagian, batas kata, dan gaya sitasi berbeda antarjurnal, jadi cocokkan dengan
 pedoman penulis jurnal tujuan Anda.
 
-**Tugas akhir** terdiri dari `00-depan` (judul, kata pengantar, abstrak, daftar isi/tabel/gambar),
+**Tugas akhir** terdiri dari `00-depan` (sampul, kata pengantar, abstrak, daftar isi/tabel/gambar),
 `01`–`05` (Bab I–V), `06-daftar-pustaka`, dan `99-lampiran`. Tambah atau pecah bab dengan membuat
 berkas berawalan angka, misalnya `04b-hasil-lanjutan.md`. Tiap bab diawali pemisah halaman.
 Kerangka subbab mengikuti struktur umum; sesuaikan dengan pedoman kampus Anda.
@@ -118,8 +118,34 @@ Yang dikerjakan manual di Word/ONLYOFFICE setelah `.docx` jadi (terutama untuk t
   bawaan Pandoc; tulis nomornya sendiri di keterangan ("Tabel 4.1 ...").
 - **Tampilan judul "DAFTAR ISI/TABEL/GAMBAR":** memakai gaya `Judul Daftar`, yang tampil polos
   sampai Anda mendefinisikannya di `pandoc/reference.docx` (atau mengubahnya di hasil `.docx`).
-- **Sampul, halaman pengesahan, nomor halaman** (romawi untuk bagian depan, angka untuk isi).
+- **Halaman pengesahan dan nomor halaman** (romawi untuk bagian depan, angka untuk isi).
 - **Rujukan silang** ("lihat Tabel 3.2") ditulis manual; belum ada penomoran otomatis.
+
+## Sampul (makalah dan tugas akhir)
+
+Naskah `makalah` dan `tugas-akhir` diawali halaman sampul rata tengah dengan urutan:
+
+1. Judul
+2. Logo kampus
+3. Nama mahasiswa - NIM
+4. Nama fakultas
+5. Nama kampus/universitas
+6. Tahun
+
+Cara mengisinya:
+
+- **Teks:** edit bagian sampul di awal `draft/makalah/naskah.md` atau `draft/tugas-akhir/00-depan.md`
+  (ganti `JUDUL ...`, `NAMA MAHASISWA - NIM`, `NAMA FAKULTAS`, `NAMA KAMPUS/UNIVERSITAS`, dan tahun).
+  Setiap baris adalah satu blok `::: {custom-style="Sampul"}`; jangan ubah nama gayanya.
+- **Logo:** timpa `assets/logo-kampus.png` dengan logo kampus Anda (PNG atau JPG persegi; kalau
+  memakai nama atau format lain, ubah jalurnya di baris `![](assets/logo-kampus.png)`). Logo yang
+  ada sekarang hanyalah placeholder "ACME". Ukurannya 4 cm; ubah di `{width=4cm height=4cm}`.
+- **Tampilan:** gaya `Sampul Judul`, `Sampul Logo`, dan `Sampul` (rata tengah, tebal, spasi tunggal)
+  dibuat otomatis di `reference.docx`; jarak antarbagian diatur di `GAYA_SAMPUL` pada
+  `scripts/reference_docx.py`.
+- Template `jurnal` tidak memakai sampul (artikel jurnal diawali judul dan penulis).
+- Sampul yang tidak sesuai pedoman kampus (misalnya ada kolom pembimbing atau tulisan "Diajukan
+  untuk memenuhi ...") ditambahkan dengan menyisipkan blok `Sampul` baru di urutan yang diinginkan.
 
 ## Menyesuaikan template untuk penelitian Anda
 
@@ -208,6 +234,7 @@ refs/library.bib      daftar referensi
 refs/pdf/             PDF jurnal (tidak masuk git)
 data/raw/             data mentah (jangan diubah); berisi contoh_data.csv untuk contoh
 analisis/             skrip analisis; berisi contoh_analisis.py untuk contoh
+assets/               logo-kampus.png (logo sampul; placeholder ACME, ganti dengan logo kampus Anda)
 notes/                catatan bacaan, ringkasan jurnal
 pandoc/               apa.csl (APA 7), mla.csl (MLA 9), dan reference.docx (gaya Word)
 scripts/cek_tahun.py  pemeriksa usia dan status referensi
@@ -240,7 +267,7 @@ Debian/Ubuntu `sudo apt install poppler-utils`.
 
 ## Yang perlu diperiksa manual
 
-- **Nomor halaman, daftar isi, sampul:** Pandoc tidak membuatnya. Tambahkan di Word/ONLYOFFICE
+- **Nomor halaman dan daftar isi:** Pandoc tidak membuatnya. Tambahkan di Word/ONLYOFFICE
   pada berkas `.docx` di `output/`.
 - **Gaya APA 7 dan MLA 9:** `apa.csl` dan `mla.csl` berasal dari repositori resmi CSL
   (citation-style-language/styles, lisensi CC BY-SA 3.0). Cocokkan sesekali dengan pedoman

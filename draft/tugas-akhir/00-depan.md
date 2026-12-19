@@ -1,18 +1,36 @@
 ---
-title: "JUDUL SKRIPSI/TESIS"
-subtitle: "Subjudul bila ada"
-author:
-  - "Nama Penulis (NIM)"
-date: "2026"
 lang: id-ID
 link-citations: true
 ---
 
 <!--
-BAGIAN DEPAN. Berkas ini adalah yang pertama digabung (urutan mengikuti nama berkas).
-Blok judul di atas hanya sampul sementara: buat sampul, halaman pengesahan, dan
-nomor halaman romawi sesuai pedoman kampus langsung di Word/ONLYOFFICE.
+SAMPUL. Ganti teks huruf besar dengan data Anda dan timpa assets/logo-kampus.png dengan logo
+kampus Anda (PNG persegi). Urutan: judul, logo, nama dan NIM, fakultas, kampus, tahun.
 -->
+
+::: {custom-style="Sampul Judul"}
+JUDUL SKRIPSI/TESIS
+:::
+
+::: {custom-style="Sampul Logo"}
+![](assets/logo-kampus.png){width=4cm height=4cm}
+:::
+
+::: {custom-style="Sampul"}
+NAMA MAHASISWA - NIM
+:::
+
+::: {custom-style="Sampul"}
+NAMA FAKULTAS
+:::
+
+::: {custom-style="Sampul"}
+NAMA KAMPUS/UNIVERSITAS
+:::
+
+::: {custom-style="Sampul"}
+2026
+:::
 
 ```{=openxml}
 <w:p><w:r><w:br w:type="page"/></w:r></w:p>
