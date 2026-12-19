@@ -1,0 +1,15 @@
+# Hasil build (dibuat ulang oleh `make docx`)
+output/*
+!output/.gitkeep
+
+# PDF jurnal: hak cipta dan ukuran besar, jangan masuk repositori
+refs/pdf/*
+!refs/pdf/.gitkeep
+
+# Berkas sementara editor
+.~lock.*
+~$*
+*.docx~
+__pycache__/
+*.pyc
+.DS_Store

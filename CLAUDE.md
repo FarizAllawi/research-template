@@ -1,0 +1,53 @@
+# Aturan Penelitian (dibaca Claude di setiap sesi)
+
+Proyek ini adalah template penelitian/makalah. Naskah ditulis dalam Markdown, lalu
+diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
+
+## Bahasa dan gaya
+- Bahasa Indonesia formal/akademik. Istilah asing dicetak miring pada kemunculan pertama.
+- Sitasi dan daftar pustaka memakai **APA 7** (`pandoc/apa.csl`), dengan `lang: id-ID` agar
+  "et al." menjadi "dkk." dan "and" menjadi "dan".
+- Sitasi di teks ditulis `[@kunci]` atau `[@kunci1; @kunci2]`. Jangan menulis sitasi manual
+  seperti "(Santi, 2021)", karena tidak akan masuk ke daftar pustaka.
+
+## Referensi (aturan paling penting)
+- **Batas usia sumber: 5 tahun** dari tahun penulisan, yaitu `tahun_penulisan - 5` sampai sekarang.
+  Ubah angka ini di bagian "Pengaturan proyek" bila dosen meminta lain.
+- **Dilarang mengarang sumber.** Setiap entri harus ditemukan di halaman penerbit, DOI, atau
+  portal jurnal. Jika tidak bisa diverifikasi, jangan dimasukkan; laporkan ke pengguna.
+- **Baca isinya sebelum mengutip klaim spesifik** (angka, definisi, metode). Ekstrak PDF dengan
+  `pdftotext -layout file.pdf -`. Abstrak saja hanya cukup untuk klaim umum.
+- Beri tanda status verifikasi di field `note` pada `refs/library.bib`:
+  - `[dibaca penuh]`: teks lengkap sudah dibaca.
+  - `[abstrak saja]`: hanya abstrak yang dibaca.
+  - `[belum diverifikasi]`: ada, tetapi belum dicek ke sumber. Jangan dikutip untuk klaim spesifik.
+- Jalankan `make cek-referensi` setiap kali `refs/library.bib` berubah.
+- Satu sumber yang dikutip dari sumber lain (kutipan sekunder) harus ditandai sebagai
+  "dalam" dan lebih baik dicari sumber aslinya.
+
+## Alur kerja
+- Edit **hanya** `draft/naskah.md`. Jangan mengedit `.docx` di `output/` lewat tangan.
+- Bangun hasil dengan `make docx`. File `output/naskah.docx` adalah hasil jadi dan boleh ditimpa.
+- Pengeditan akhir (halaman, daftar isi, sampul) dilakukan di ONLYOFFICE pada salinan
+  `output/`, bukan di sumber Markdown.
+- Setiap angka di naskah harus bisa ditelusuri ke sumber (sitasi) atau ke skrip di `analisis/`.
+- Data mentah di `data/raw/` tidak boleh diubah. Data olahan dibuat ulang oleh skrip.
+- Tulis `TODO:` di naskah untuk hal yang belum pasti, jangan diisi dengan dugaan.
+
+## Etika
+- Alat bantu AI dipakai sesuai aturan kampus. Penulis wajib memahami dan memeriksa seluruh isi.
+- Jangan menyalin teks sumber. Parafrase dan beri sitasi.
+
+## Pengaturan proyek
+- Tahun penulisan: 2026
+- Maksimum usia referensi: 5 tahun
+- Format keluaran: `.docx` (Times New Roman 12, spasi 1,5, margin sesuai template kampus,
+  diatur di `pandoc/reference.docx`)
+
+## Perintah
+```
+make docx             # naskah.md -> output/naskah.docx
+make reference        # buat pandoc/reference.docx (sekali saja, lalu atur gayanya di ONLYOFFICE)
+make cek-referensi    # tandai referensi yang melewati batas usia
+make hayami           # contoh hitung nilai tambah (analisis/nilai_tambah_hayami.py)
+```
