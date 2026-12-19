@@ -67,7 +67,7 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 - Format keluaran: `.docx` dengan format dari `pandoc/reference.docx`, diatur otomatis oleh
   `tasks.py reference` (konstanta di `scripts/reference_docx.py`): font **Times New Roman**, ukuran
   **12 pt**, spasi **1,5** (tabel/daftar/keterangan/daftar pustaka spasi tunggal), margin
-  **kiri 4, atas 3, kanan 3, bawah 3 cm**, kertas **A4**, judul **hitam** dan tebal. Jangan mengubah
+  **kiri 4, atas 3, kanan 3, bawah 3 cm**, kertas **A4**, judul dan tautan **hitam** (judul juga tebal). Jangan mengubah
   nilai ini tanpa diminta (pengguna yang menyesuaikannya dengan pedoman kampus); CI
   (`scripts/cek_docx.py`) memeriksanya.
 

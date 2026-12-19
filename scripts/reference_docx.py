@@ -1,4 +1,4 @@
-"""Atur format pandoc/reference.docx: font, ukuran huruf, spasi, margin, dan warna judul.
+"""Atur format pandoc/reference.docx: font, ukuran huruf, spasi, margin, dan warna judul/tautan.
 
 Dipanggil oleh `tasks.py reference` setelah Pandoc membuat berkas bawaan. Hanya memakai pustaka
 standar. Ubah konstanta di bawah untuk pedoman kampus yang berbeda, lalu buat ulang berkas acuan
@@ -18,7 +18,7 @@ SPASI_TUNGGAL = 240  # satuan 1/240 baris untuk lineRule="auto"
 JARAK_PARAGRAF_TWIP = 120  # 6 pt sesudah tiap paragraf isi
 
 GAYA_JUDUL = ("Heading1", "Heading2", "Heading3", "Heading4")  # dicetak tebal
-GAYA_HITAM = ("Title", "TitleChar", "Subtitle", "SubtitleChar", "TOCHeading",
+GAYA_HITAM = ("Title", "TitleChar", "Subtitle", "SubtitleChar", "TOCHeading", "Hyperlink",
               *(f"Heading{i}" for i in range(1, 10)), *(f"Heading{i}Char" for i in range(1, 10)))
 GAYA_UKURAN = ("Title", "TitleChar", "Subtitle", "SubtitleChar", "Author", "Date", "AbstractTitle", "Abstract",
                *(f"Heading{i}" for i in range(1, 4)), *(f"Heading{i}Char" for i in range(1, 4)))

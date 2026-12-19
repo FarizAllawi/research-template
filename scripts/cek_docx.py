@@ -72,6 +72,9 @@ def periksa_format(arsip):
             masalah.append(f"judul Heading{nomor} tidak hitam")
         if f'<w:sz w:val="{fmt.UKURAN_PT * 2}"' not in isi.group(1):
             masalah.append(f"ukuran Heading{nomor} bukan {fmt.UKURAN_PT} pt")
+    tautan = re.search(r'<w:style\b[^>]*w:styleId="Hyperlink"[^>]*>(.*?)</w:style>', gaya, re.S)
+    if tautan and any(w != "000000" for w in re.findall(r'<w:color\b[^>]*w:val="([0-9A-Fa-f]{6})"', tautan.group(1))):
+        masalah.append("tautan (Hyperlink) tidak hitam")
     return masalah
 
 

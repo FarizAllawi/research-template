@@ -72,13 +72,13 @@ Format bawaan berkas acuan (format umum skripsi/makalah di Indonesia):
 | Spasi | 1,5 untuk teks isi; spasi tunggal untuk tabel, daftar, keterangan tabel/gambar, kutipan blok, abstrak, daftar pustaka, dan catatan kaki |
 | Margin | kiri 4 cm, atas 3 cm, kanan 3 cm, bawah 3 cm (sering ditulis 4-3-3-3) |
 | Kertas | A4 |
-| Judul | hitam |
+| Judul dan tautan | hitam (tautan sitasi di teks tampil seperti teks biasa, tanpa garis bawah) |
 
 Nilai-nilai ini adalah konstanta di bagian atas `scripts/reference_docx.py` (`FONT`, `UKURAN_PT`,
 `SPASI`, `MARGIN_CM`, dst.). Ubah di sana bila pedoman kampus Anda berbeda, lalu buat ulang berkas
 acuan dengan `python3 tasks.py reference --paksa`. Anda juga bisa membuka `pandoc/reference.docx`
 di Word/ONLYOFFICE dan mengatur gayanya langsung, lalu menyimpannya dengan nama yang sama. Semua
-naskah berikutnya mengikuti gaya itu. Tautan sitasi di teks tetap berwarna biru (gaya `Hyperlink`).
+naskah berikutnya mengikuti gaya itu.
 
 Catatan font:
 
