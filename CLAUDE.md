@@ -60,8 +60,10 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 ## Pengaturan proyek
 - Tahun penulisan: tahun berjalan (otomatis; ubah dengan `--tahun`)
 - Maksimum usia referensi: 5 tahun (konstanta `MAKS_USIA_DEFAULT` di `tasks.py`)
-- Format keluaran: `.docx` (Times New Roman 12, spasi 1,5, margin sesuai template kampus,
-  diatur di `pandoc/reference.docx`)
+- Format keluaran: `.docx`. Font semua gaya **Times New Roman** (diset otomatis oleh
+  `tasks.py reference`; konstanta `FONT`; blok kode tetap monospace). Ukuran huruf, spasi (mis. 1,5),
+  dan margin sesuai pedoman kampus diatur pengguna di `pandoc/reference.docx`. Jangan ganti font
+  gaya ke yang lain tanpa diminta; CI (`scripts/cek_docx.py`) memeriksanya.
 
 ## Perintah
 ```

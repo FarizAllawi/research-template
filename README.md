@@ -63,9 +63,21 @@ Lalu buat dokumen acuan gaya:
 python3 tasks.py reference        # Windows: py tasks.py reference
 ```
 
-Buka `pandoc/reference.docx` di Word/ONLYOFFICE, atur gaya sesuai pedoman institusi Anda
-(font, ukuran, spasi, margin, gaya Heading 1–3), lalu simpan dengan nama yang sama.
-Semua naskah berikutnya mengikuti gaya itu.
+Berkas ini sudah memakai font **Times New Roman** di semua gaya (judul, isi, tabel, keterangan);
+blok kode tetap monospace. Buka `pandoc/reference.docx` di Word/ONLYOFFICE, atur sisanya sesuai
+pedoman institusi Anda (ukuran huruf, spasi, margin, warna dan ukuran Heading 1–3), lalu simpan
+dengan nama yang sama. Semua naskah berikutnya mengikuti gaya itu.
+
+Catatan font:
+
+- **Windows dan macOS:** Times New Roman sudah ada di Word.
+- **Linux:** pasang font yang kompatibel. Tanpa itu ONLYOFFICE/LibreOffice menggantinya diam-diam
+  dengan font lain. Arch/Omarchy: `sudo pacman -S ttf-liberation` (metrik sama dengan Times New
+  Roman) atau paket `ttf-ms-fonts` dari AUR (Times New Roman asli). Debian/Ubuntu:
+  `sudo apt install fonts-liberation` atau `ttf-mscorefonts-installer`.
+- `reference.docx` yang sudah ada **tidak ditimpa** oleh `tasks.py reference`. Kalau berkas Anda
+  dibuat sebelum aturan font ini, hapus `pandoc/reference.docx` lalu jalankan `reference` lagi
+  (pengaturan manual Anda di berkas lama ikut hilang, jadi salin dulu bila perlu).
 
 ## Pilih kategori naskah
 

@@ -16,9 +16,11 @@ Perintah:
 import argparse
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from datetime import date
 from pathlib import Path
 
@@ -32,6 +34,7 @@ VENV = Path(".venv")
 REQUIREMENTS = Path("requirements.txt")
 
 MAKS_USIA_DEFAULT = 5  # tahun; samakan dengan aturan dosen/kampus
+FONT = "Times New Roman"  # font semua gaya di pandoc/reference.docx (kode tetap monospace)
 
 INSTALL_HINT = {
     "Darwin": "brew install pandoc",
@@ -82,6 +85,24 @@ def cmd_setup(_args):
     return code
 
 
+def _tulis_ulang_font(path, font):
+    """Ganti font semua gaya dan font tema di .docx `path` menjadi `font`. Font kode (Consolas) dipertahankan."""
+    rfonts = re.compile(r"<w:rfonts\b[^>]*/>", re.IGNORECASE)
+    tema = re.compile(r"(<a:(?:major|minor)Font>\s*)<a:latin [^>]*/>")
+    penuh = (f'<w:rFonts w:ascii="{font}" w:hAnsi="{font}" w:eastAsia="{font}" w:cs="{font}"/>')
+    sementara = path.with_suffix(".tmp")
+    with zipfile.ZipFile(path) as sumber, zipfile.ZipFile(sementara, "w", zipfile.ZIP_DEFLATED) as hasil:
+        for info in sumber.infolist():
+            data = sumber.read(info.filename)
+            if info.filename == "word/styles.xml":
+                xml = rfonts.sub(lambda m: m.group(0) if "Consolas" in m.group(0) else penuh, data.decode("utf-8"))
+                data = xml.encode("utf-8")
+            elif info.filename.startswith("word/theme/") and info.filename.endswith(".xml"):
+                data = tema.sub(rf'\1<a:latin typeface="{font}"/>', data.decode("utf-8")).encode("utf-8")
+            hasil.writestr(info, data)
+    sementara.replace(path)
+
+
 def cmd_reference(_args):
     pandoc = _cari_pandoc()
     if not pandoc:
@@ -91,7 +112,8 @@ def cmd_reference(_args):
         return 0
     code = _jalankan([pandoc, "-o", str(REFDOC), "--print-default-data-file", "reference.docx"])
     if code == 0:
-        print(f"Dibuat: {REFDOC}. Buka di ONLYOFFICE/Word, atur gayanya, lalu simpan dengan nama sama.")
+        _tulis_ulang_font(ROOT / REFDOC, FONT)
+        print(f"Dibuat: {REFDOC} (font {FONT}). Buka di ONLYOFFICE/Word, atur gayanya, lalu simpan dengan nama sama.")
     return code
 
 

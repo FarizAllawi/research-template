@@ -2,7 +2,7 @@
 
 Pemakaian:  python3 scripts/cek_docx.py <makalah|jurnal|tugas-akhir>
 
-Memastikan bagian wajib ada dan berurutan, sitasi dan daftar pustaka muncul, dan untuk
+Memastikan font gaya Times New Roman, bagian wajib ada dan berurutan, sitasi dan daftar pustaka muncul, dan untuk
 tugas-akhir: field daftar isi/tabel/gambar serta pemisah halaman. Keluar dengan kode 1 bila gagal.
 """
 import re
@@ -24,14 +24,32 @@ BAGIAN = {
 MIN_PEMISAH_HALAMAN = {"tugas-akhir": 9}
 
 
+def periksa_font(arsip):
+    """Gaya harus memakai Times New Roman secara eksplisit, bukan font tema Office (Aptos/Calibri)."""
+    masalah = []
+    gaya = arsip.read("word/styles.xml").decode("utf-8")
+    if "Times New Roman" not in gaya:
+        masalah.append("font Times New Roman tidak ada di gaya")
+    if "asciiTheme" in gaya:
+        masalah.append("masih ada gaya yang memakai font tema (asciiTheme)")
+    for nama in arsip.namelist():
+        if nama.startswith("word/theme/") and nama.endswith(".xml"):
+            tema = arsip.read(nama).decode("utf-8")
+            for font in re.findall(r'<a:(?:major|minor)Font>\s*<a:latin typeface="([^"]*)"', tema):
+                if font != "Times New Roman":
+                    masalah.append(f"font tema bukan Times New Roman: {font}")
+    return masalah
+
+
 def periksa(kategori):
     """Kembalikan daftar masalah (kosong bila lolos)."""
     path = ROOT / "output" / f"{kategori}.docx"
     if not path.is_file():
         return [f"berkas tidak ada: {path}"]
-    xml = zipfile.ZipFile(path).read("word/document.xml").decode("utf-8")
+    arsip = zipfile.ZipFile(path)
+    xml = arsip.read("word/document.xml").decode("utf-8")
     teks = re.sub(r"<[^>]+>", "", xml)
-    masalah = []
+    masalah = periksa_font(arsip)
     posisi = []
     for judul in BAGIAN[kategori]:
         idx = teks.find(judul)
