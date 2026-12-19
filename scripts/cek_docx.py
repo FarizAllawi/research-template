@@ -2,7 +2,7 @@
 
 Pemakaian:  python3 scripts/cek_docx.py <makalah|jurnal|tugas-akhir> [--gaya apa|mla]
 
-Memastikan font gaya Times New Roman, bagian wajib ada dan berurutan, sitasi dan daftar pustaka muncul, dan untuk
+Memastikan font gaya Times New Roman, format (ukuran, spasi, margin, warna judul), bagian wajib ada dan berurutan, sitasi dan daftar pustaka muncul, dan untuk
 tugas-akhir: field daftar isi/tabel/gambar serta pemisah halaman. Keluar dengan kode 1 bila gagal.
 """
 import argparse
@@ -13,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from scripts import reference_docx as fmt  # noqa: E402  (nilai format yang diharapkan)
 from tasks import GAYA_DEFAULT, GAYA_SITASI  # noqa: E402  (gaya dan aturan nama berkas dibagi dengan tasks.py)
 
 # Judul bagian yang harus muncul, dalam urutan ini.
@@ -44,6 +45,36 @@ def periksa_font(arsip):
     return masalah
 
 
+def periksa_format(arsip):
+    """Ukuran huruf, spasi, margin, dan warna judul harus sesuai konstanta di reference_docx.py."""
+    masalah = []
+    dokumen = arsip.read("word/document.xml").decode("utf-8")
+    gaya = arsip.read("word/styles.xml").decode("utf-8")
+    sect = dokumen[dokumen.rfind("<w:sectPr"):]
+    harapan = fmt.margin_twip()
+    for sisi, nama in (("kiri", "left"), ("atas", "top"), ("kanan", "right"), ("bawah", "bottom")):
+        nilai = re.search(rf'<w:pgMar\b[^>]*w:{nama}="(\d+)"', sect)
+        if not nilai or int(nilai.group(1)) != harapan[sisi]:
+            masalah.append(f"margin {sisi} bukan {fmt.MARGIN_CM[sisi]} cm")
+    ukuran = re.search(r'<w:pgSz\b[^>]*w:w="(\d+)"', sect)
+    if not ukuran or int(ukuran.group(1)) != fmt.KERTAS_A4_TWIP[0]:
+        masalah.append("ukuran kertas bukan A4")
+    bawaan = re.search(r"<w:pPrDefault>.*?</w:pPrDefault>", gaya, re.S)
+    if not bawaan or f'w:line="{fmt.spasi_baris()}"' not in bawaan.group(0):
+        masalah.append(f"spasi teks isi bukan {fmt.SPASI}")
+    for nomor in (1, 2, 3):
+        isi = re.search(rf'<w:style\b[^>]*w:styleId="Heading{nomor}"[^>]*>(.*?)</w:style>', gaya, re.S)
+        if not isi:
+            masalah.append(f"gaya Heading{nomor} tidak ada")
+            continue
+        warna = re.findall(r'<w:color\b[^>]*w:val="([0-9A-Fa-f]{6})"', isi.group(1))
+        if warna and any(w != "000000" for w in warna):
+            masalah.append(f"judul Heading{nomor} tidak hitam")
+        if f'<w:sz w:val="{fmt.UKURAN_PT * 2}"' not in isi.group(1):
+            masalah.append(f"ukuran Heading{nomor} bukan {fmt.UKURAN_PT} pt")
+    return masalah
+
+
 def periksa_gaya(teks, gaya):
     """Daftar pustaka harus berbentuk gaya yang diminta: APA memakai inisial, MLA nama depan lengkap."""
     if gaya == "apa" and "Creswell, J. W." not in teks:
@@ -62,7 +93,7 @@ def periksa(kategori, gaya=GAYA_DEFAULT):
     arsip = zipfile.ZipFile(path)
     xml = arsip.read("word/document.xml").decode("utf-8")
     teks = re.sub(r"<[^>]+>", "", xml)
-    masalah = periksa_font(arsip) + periksa_gaya(teks, gaya)
+    masalah = periksa_font(arsip) + periksa_format(arsip) + periksa_gaya(teks, gaya)
     posisi = []
     for judul in BAGIAN[kategori]:
         idx = teks.find(judul)

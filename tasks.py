@@ -17,15 +17,15 @@ Perintah:
 import argparse
 import os
 import platform
-import re
 import shutil
 import subprocess
 import sys
-import zipfile
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from scripts import reference_docx  # noqa: E402  (format reference.docx)
 DRAFT = Path("draft")
 KATEGORI = ("makalah", "jurnal", "tugas-akhir")  # satu folder di draft/ per kategori naskah
 BIB = Path("refs/library.bib")
@@ -36,7 +36,6 @@ VENV = Path(".venv")
 REQUIREMENTS = Path("requirements.txt")
 
 MAKS_USIA_DEFAULT = 5  # tahun; samakan dengan aturan dosen/kampus
-FONT = "Times New Roman"  # font semua gaya di pandoc/reference.docx (kode tetap monospace)
 
 INSTALL_HINT = {
     "Darwin": "brew install pandoc",
@@ -87,35 +86,20 @@ def cmd_setup(_args):
     return code
 
 
-def _tulis_ulang_font(path, font):
-    """Ganti font semua gaya dan font tema di .docx `path` menjadi `font`. Font kode (Consolas) dipertahankan."""
-    rfonts = re.compile(r"<w:rfonts\b[^>]*/>", re.IGNORECASE)
-    tema = re.compile(r"(<a:(?:major|minor)Font>\s*)<a:latin [^>]*/>")
-    penuh = (f'<w:rFonts w:ascii="{font}" w:hAnsi="{font}" w:eastAsia="{font}" w:cs="{font}"/>')
-    sementara = path.with_suffix(".tmp")
-    with zipfile.ZipFile(path) as sumber, zipfile.ZipFile(sementara, "w", zipfile.ZIP_DEFLATED) as hasil:
-        for info in sumber.infolist():
-            data = sumber.read(info.filename)
-            if info.filename == "word/styles.xml":
-                xml = rfonts.sub(lambda m: m.group(0) if "Consolas" in m.group(0) else penuh, data.decode("utf-8"))
-                data = xml.encode("utf-8")
-            elif info.filename.startswith("word/theme/") and info.filename.endswith(".xml"):
-                data = tema.sub(rf'\1<a:latin typeface="{font}"/>', data.decode("utf-8")).encode("utf-8")
-            hasil.writestr(info, data)
-    sementara.replace(path)
-
-
-def cmd_reference(_args):
+def cmd_reference(args):
     pandoc = _cari_pandoc()
     if not pandoc:
         return 2
-    if (ROOT / REFDOC).exists():
-        print(f"{REFDOC} sudah ada (tidak ditimpa).")
+    if (ROOT / REFDOC).exists() and not getattr(args, "paksa", False):
+        print(f"{REFDOC} sudah ada (tidak ditimpa). Pakai --paksa untuk membuat ulang.")
         return 0
     code = _jalankan([pandoc, "-o", str(REFDOC), "--print-default-data-file", "reference.docx"])
     if code == 0:
-        _tulis_ulang_font(ROOT / REFDOC, FONT)
-        print(f"Dibuat: {REFDOC} (font {FONT}). Buka di ONLYOFFICE/Word, atur gayanya, lalu simpan dengan nama sama.")
+        reference_docx.terapkan(ROOT / REFDOC)
+        print(f"Dibuat: {REFDOC} (font {reference_docx.FONT} {reference_docx.UKURAN_PT} pt, "
+              f"spasi {reference_docx.SPASI}, margin kiri-atas-kanan-bawah "
+              + "-".join(str(reference_docx.MARGIN_CM[s]) for s in ("kiri", "atas", "kanan", "bawah")) + " cm, A4).")
+        print("Buka di ONLYOFFICE/Word untuk menyesuaikan, lalu simpan dengan nama sama.")
     return code
 
 
@@ -189,7 +173,9 @@ def main(argv):
         p.add_argument("--gaya", choices=sorted(GAYA_SITASI), default=GAYA_DEFAULT,
                        help=f"gaya sitasi (default: {GAYA_DEFAULT})")
         p.set_defaults(fn=cmd_naskah, kategori=kategori)
-    sub.add_parser("reference", help="buat pandoc/reference.docx").set_defaults(fn=cmd_reference)
+    ref = sub.add_parser("reference", help="buat pandoc/reference.docx (font, ukuran, spasi, margin)")
+    ref.add_argument("--paksa", action="store_true", help="buat ulang meski sudah ada (menimpa pengaturan manual)")
+    ref.set_defaults(fn=cmd_reference)
     cek = sub.add_parser("cek-referensi", help="periksa usia dan status referensi")
     cek.add_argument("--tahun", type=int, default=date.today().year, help="tahun penulisan (default: tahun ini)")
     cek.add_argument("--maks", type=int, default=MAKS_USIA_DEFAULT, help="usia maksimum sumber (tahun)")

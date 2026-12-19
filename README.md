@@ -63,10 +63,22 @@ Lalu buat dokumen acuan gaya:
 python3 tasks.py reference        # Windows: py tasks.py reference
 ```
 
-Berkas ini sudah memakai font **Times New Roman** di semua gaya (judul, isi, tabel, keterangan);
-blok kode tetap monospace. Buka `pandoc/reference.docx` di Word/ONLYOFFICE, atur sisanya sesuai
-pedoman institusi Anda (ukuran huruf, spasi, margin, warna dan ukuran Heading 1–3), lalu simpan
-dengan nama yang sama. Semua naskah berikutnya mengikuti gaya itu.
+Format bawaan berkas acuan (format umum skripsi/makalah di Indonesia):
+
+| Pengaturan | Nilai |
+|---|---|
+| Font | Times New Roman di semua gaya (blok kode tetap monospace) |
+| Ukuran huruf | 12 pt, termasuk judul dokumen dan Heading 1–3 (Heading dicetak tebal) |
+| Spasi | 1,5 untuk teks isi; spasi tunggal untuk tabel, daftar, keterangan tabel/gambar, kutipan blok, abstrak, daftar pustaka, dan catatan kaki |
+| Margin | kiri 4 cm, atas 3 cm, kanan 3 cm, bawah 3 cm (sering ditulis 4-3-3-3) |
+| Kertas | A4 |
+| Judul | hitam |
+
+Nilai-nilai ini adalah konstanta di bagian atas `scripts/reference_docx.py` (`FONT`, `UKURAN_PT`,
+`SPASI`, `MARGIN_CM`, dst.). Ubah di sana bila pedoman kampus Anda berbeda, lalu buat ulang berkas
+acuan dengan `python3 tasks.py reference --paksa`. Anda juga bisa membuka `pandoc/reference.docx`
+di Word/ONLYOFFICE dan mengatur gayanya langsung, lalu menyimpannya dengan nama yang sama. Semua
+naskah berikutnya mengikuti gaya itu. Tautan sitasi di teks tetap berwarna biru (gaya `Hyperlink`).
 
 Catatan font:
 
@@ -76,8 +88,8 @@ Catatan font:
   Roman) atau paket `ttf-ms-fonts` dari AUR (Times New Roman asli). Debian/Ubuntu:
   `sudo apt install fonts-liberation` atau `ttf-mscorefonts-installer`.
 - `reference.docx` yang sudah ada **tidak ditimpa** oleh `tasks.py reference`. Kalau berkas Anda
-  dibuat sebelum aturan font ini, hapus `pandoc/reference.docx` lalu jalankan `reference` lagi
-  (pengaturan manual Anda di berkas lama ikut hilang, jadi salin dulu bila perlu).
+  dibuat sebelum aturan format ini, jalankan `python3 tasks.py reference --paksa` (pengaturan
+  manual Anda di berkas lama ikut hilang, jadi salin dulu bila perlu).
 
 ## Pilih kategori naskah
 
@@ -199,7 +211,8 @@ analisis/             skrip analisis; berisi contoh_analisis.py untuk contoh
 notes/                catatan bacaan, ringkasan jurnal
 pandoc/               apa.csl (APA 7), mla.csl (MLA 9), dan reference.docx (gaya Word)
 scripts/cek_tahun.py  pemeriksa usia dan status referensi
-scripts/cek_docx.py   pemeriksa struktur .docx hasil build (dipakai CI)
+scripts/cek_docx.py   pemeriksa struktur dan format .docx hasil build (dipakai CI)
+scripts/reference_docx.py  mengatur format reference.docx (font, ukuran, spasi, margin)
 output/               hasil .docx (dibuat ulang, tidak masuk git)
 .github/workflows/    CI: menguji pipeline di Windows, macOS, dan Linux
 ```

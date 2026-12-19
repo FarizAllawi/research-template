@@ -64,10 +64,12 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 ## Pengaturan proyek
 - Tahun penulisan: tahun berjalan (otomatis; ubah dengan `--tahun`)
 - Maksimum usia referensi: 5 tahun (konstanta `MAKS_USIA_DEFAULT` di `tasks.py`)
-- Format keluaran: `.docx`. Font semua gaya **Times New Roman** (diset otomatis oleh
-  `tasks.py reference`; konstanta `FONT`; blok kode tetap monospace). Ukuran huruf, spasi (mis. 1,5),
-  dan margin sesuai pedoman kampus diatur pengguna di `pandoc/reference.docx`. Jangan ganti font
-  gaya ke yang lain tanpa diminta; CI (`scripts/cek_docx.py`) memeriksanya.
+- Format keluaran: `.docx` dengan format dari `pandoc/reference.docx`, diatur otomatis oleh
+  `tasks.py reference` (konstanta di `scripts/reference_docx.py`): font **Times New Roman**, ukuran
+  **12 pt**, spasi **1,5** (tabel/daftar/keterangan/daftar pustaka spasi tunggal), margin
+  **kiri 4, atas 3, kanan 3, bawah 3 cm**, kertas **A4**, judul **hitam** dan tebal. Jangan mengubah
+  nilai ini tanpa diminta (pengguna yang menyesuaikannya dengan pedoman kampus); CI
+  (`scripts/cek_docx.py`) memeriksanya.
 
 ## Perintah
 ```
@@ -76,7 +78,7 @@ python3 tasks.py makalah          # draft/makalah/*.md -> output/makalah.docx   
 python3 tasks.py jurnal           # draft/jurnal/*.md -> output/jurnal.docx
 python3 tasks.py tugas-akhir      # draft/tugas-akhir/*.md -> output/tugas-akhir.docx (alias: skripsi, tesis)
 python3 tasks.py makalah --gaya mla   # gaya MLA 9 -> output/makalah-mla.docx (berlaku untuk ketiga kategori)
-python3 tasks.py reference        # buat pandoc/reference.docx (sekali saja, lalu atur gayanya)
+python3 tasks.py reference        # buat pandoc/reference.docx (sekali saja; --paksa untuk membuat ulang)
 python3 tasks.py cek-referensi    # tandai referensi yang melewati batas usia
 python3 tasks.py analisis         # jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)
 ```
