@@ -23,6 +23,8 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
   - `[abstrak saja]`: hanya abstrak yang dibaca.
   - `[belum diverifikasi]`: ada, tetapi belum dicek ke sumber. Jangan dikutip untuk klaim spesifik.
 - Jalankan `python3 tasks.py cek-referensi` setiap kali `refs/library.bib` berubah.
+- Untuk menambah atau memeriksa referensi, ikuti skill `verifikasi-referensi`
+  (`.claude/skills/verifikasi-referensi/SKILL.md`).
 - Satu sumber yang dikutip dari sumber lain (kutipan sekunder) harus ditandai sebagai
   "dalam" dan lebih baik dicari sumber aslinya.
 

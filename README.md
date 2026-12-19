@@ -112,6 +112,7 @@ Plugin sitasi di dalam Word/ONLYOFFICE tidak diperlukan, karena sitasi dibuat ol
 
 ```
 CLAUDE.md             aturan yang dibaca Claude (gaya sitasi, batas usia sumber, larangan mengarang)
+.claude/skills/       skill agen: verifikasi-referensi (cara mencari dan memverifikasi sumber)
 tasks.py              pelari tugas lintas platform (setup, docx, reference, cek-referensi, analisis)
 requirements.txt      daftar paket Python untuk analisis (dipasang ke .venv/ oleh `setup`)
 Makefile              pembungkus tipis untuk tasks.py (macOS/Linux)
@@ -126,6 +127,21 @@ scripts/cek_tahun.py  pemeriksa usia dan status referensi
 output/               hasil .docx (dibuat ulang, tidak masuk git)
 .github/workflows/    CI: menguji pipeline di Windows, macOS, dan Linux
 ```
+
+## Memakai agen AI: Claude Code atau OpenCode
+
+Aturan proyek ada di `CLAUDE.md` dan skill di `.claude/skills/`. Keduanya dibaca oleh:
+
+- **Claude Code:** otomatis. Minta, misalnya, "tambahkan referensi tentang X dan verifikasi".
+- **OpenCode:** berdasarkan [dokumentasi OpenCode](https://opencode.ai/docs/instructions),
+  `CLAUDE.md` dibaca selama tidak ada `AGENTS.md` di folder yang sama, dan `.claude/skills/`
+  termasuk lokasi skill yang dipindai. Skill dimuat model lewat alat `skill`, atau Anda panggil
+  dengan `@verifikasi-referensi` di prompt. Jangan membuat `AGENTS.md` terpisah kecuali Anda
+  memang ingin menggantikan `CLAUDE.md` (kalau dibuat, `CLAUDE.md` diabaikan di folder itu).
+  Variabel lingkungan `OPENCODE_DISABLE_CLAUDE_CODE=1` mematikan pembacaan itu.
+
+Skill hanya berisi prosedur. Pencarian web dan pembacaan PDF memakai alat yang dimiliki agen
+yang Anda pakai, dan butuh model/penyedia yang aktif di akun Anda.
 
 ## Membaca PDF jurnal (opsional)
 
