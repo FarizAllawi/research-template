@@ -86,6 +86,7 @@ python3 tasks.py jurnal           # draft/jurnal/*.md -> output/jurnal.docx
 python3 tasks.py tugas-akhir      # draft/tugas-akhir/*.md -> output/tugas-akhir.docx (alias: skripsi, tesis)
 python3 tasks.py makalah --gaya mla   # gaya MLA 9 -> output/makalah-mla.docx (berlaku untuk ketiga kategori)
 python3 tasks.py impor dok.docx --kategori <kategori> [--hanya format|isi]   # impor .docx (cadangan otomatis)
+python3 -m unittest discover -s __test__ -v   # tes impor -> naskah -> ekspor ulang (lihat __test__/README.md)
 python3 tasks.py reference        # buat pandoc/reference.docx (sekali saja; --paksa untuk membuat ulang)
 python3 tasks.py cek-referensi    # tandai referensi yang melewati batas usia
 python3 tasks.py analisis         # jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)

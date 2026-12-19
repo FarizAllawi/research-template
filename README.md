@@ -163,16 +163,17 @@ python3 tasks.py impor makalah-lama.docx --kategori makalah --hanya isi
 | Yang diambil | Hasilnya |
 |---|---|
 | **Format** (margin, kertas, font, gaya judul; header/footer menurut dokumentasi Pandoc, belum diuji di sini) | menjadi `pandoc/reference.docx` |
-| **Isi** | `draft/<kategori>/`: makalah dan jurnal menjadi satu `naskah.md`; tugas akhir dipecah per Heading 1 (`00-awal.md`, `01-kata-pengantar.md`, `02-bab-i-pendahuluan.md`, dst.) dan tiap bab diawali pemisah halaman |
-| **Gambar** | `assets/impor-<nama-berkas>/media/` |
+| **Isi** | `draft/<kategori>/`: makalah dan jurnal menjadi satu `naskah.md`; tugas akhir dipecah per Heading 1 (`00-awal.md`, `01-kata-pengantar.md`, `02-bab-i-pendahuluan.md`, dst.) dan tiap bab diawali pemisah halaman. Pemisah halaman di dokumen sumber dipertahankan bila berada di paragraf biasa atau di depan judul; di dalam tabel, daftar, atau teks tebal/miring dihapus dan dilaporkan |
+| **Gambar** | `assets/impor-<nama-berkas>/gambar-01.png`, `gambar-02.png`, dst. (urutan kemunculan) |
 | **Laporan** | dicetak di terminal: apa yang tidak terbawa dan perlu Anda cek |
 
 Pengamannya:
 
-- Berkas yang akan ditimpa dicadangkan lebih dulu: `pandoc/reference.bak-<waktu>.docx` dan
-  `draft/<kategori>.bak-<waktu>/` (tidak masuk git). Dokumen sumber tidak diubah.
-- Dokumen dikonversi di memori lebih dulu; kalau Pandoc gagal membacanya, tidak ada berkas yang
-  tersentuh. Format baru diuji dengan Pandoc dan dikembalikan bila ditolak.
+- Berkas yang akan ditimpa dicadangkan lebih dulu: `pandoc/reference.bak-<waktu>.docx`,
+  `draft/<kategori>.bak-<waktu>/`, dan `assets/impor-<nama>.bak-<waktu>/` (tidak masuk git). Dokumen sumber
+  tidak diubah.
+- Urutannya: dokumen dikonversi di folder sementara, format baru diuji dengan Pandoc (dikembalikan bila
+  ditolak), baru gambar dan naskah ditulis. Gagal di tahap mana pun sebelum itu tidak mengubah proyek.
 - Gaya sampul (`Sampul`, `Sampul Judul`, `Sampul Logo`) ditambahkan ke format hasil impor bila belum
   ada, tanpa mengubah font, ukuran, atau margin dokumen Anda.
 
@@ -189,7 +190,7 @@ Yang sebaiknya Anda ketahui:
   Nomor halaman romawi/angka, kotak teks, dan komentar tidak terbawa; perubahan terlacak diterima
   otomatis; persamaan menjadi LaTeX.
 - **Format `.dotx` dan `.doc`** tidak langsung didukung: simpan sebagai `.docx` dulu.
-- Setelah impor, `scripts/cek_docx.py` dan `scripts/uji_impor.py` (diuji di CI) mengharapkan isi
+- Setelah impor, `scripts/cek_docx.py` dan tes di `__test__/` (dijalankan di CI) mengharapkan isi
   contoh template. Di repositori penelitian Anda, hapus langkah CI itu atau sesuaikan.
 
 ## Menyesuaikan template untuk penelitian Anda
@@ -285,7 +286,7 @@ pandoc/               apa.csl (APA 7), mla.csl (MLA 9), dan reference.docx (gaya
 scripts/cek_tahun.py  pemeriksa usia dan status referensi
 scripts/cek_docx.py   pemeriksa struktur dan format .docx hasil build (dipakai CI)
 scripts/reference_docx.py  mengatur format reference.docx (font, ukuran, spasi, margin)
-scripts/impor_docx.py      logika perintah impor (docx -> format + Markdown); uji: scripts/uji_impor.py
+scripts/impor_docx.py      logika perintah impor (docx -> format + Markdown); tes: __test__/ (lihat __test__/README.md)
 output/               hasil .docx (dibuat ulang, tidak masuk git)
 .github/workflows/    CI: menguji pipeline di Windows, macOS, dan Linux
 ```

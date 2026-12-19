@@ -19,4 +19,8 @@ __pycache__/
 
 # Cadangan otomatis dari `tasks.py impor` (dibuat lokal)
 draft/*.bak-*/
+assets/*.bak-*/
 pandoc/*.bak-*
+
+# Hasil tes impor-ekspor (dibuat lokal oleh __test__/)
+__test__/.hasil/
