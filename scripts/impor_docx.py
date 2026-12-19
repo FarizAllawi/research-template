@@ -183,7 +183,7 @@ def _tulis_draft(akar, kategori, awal, bagian, stempel):
     return list(berkas), cadangan
 
 
-def laporan_tidak_terbawa(info, kategori, jumlah_bab, dibuang, ada_pustaka, peringatan, paragraf_daftar=0):
+def laporan_tidak_terbawa(info, kategori, jumlah_bab, dibuang, ada_pustaka, peringatan, paragraf_daftar=0, isi_diimpor=True):
     """Daftar kalimat tentang apa yang tidak terbawa dan perlu dicek pengguna."""
     baris = []
     for nama, n in info["plugin_sitasi"].items():
@@ -194,7 +194,7 @@ def laporan_tidak_terbawa(info, kategori, jumlah_bab, dibuang, ada_pustaka, peri
         rincian += [f"bagian {judul}" for judul in dibuang]
         baris.append("Dibuang karena dibuat ulang template lewat field Word (Update Field): "
                      + ", ".join(rincian) + ".")
-    elif info["daftar_isi"]:
+    elif info["daftar_isi"] and isi_diimpor:
         baris.append("Ada field daftar isi di dokumen sumber tetapi tidak dikenali untuk dibuang; periksa apakah "
                      "teks daftar isi ikut masuk naskah dan hapus manual.")
     if ada_pustaka and not info["plugin_sitasi"]:
@@ -209,7 +209,7 @@ def laporan_tidak_terbawa(info, kategori, jumlah_bab, dibuang, ada_pustaka, peri
     if info["header_footer"]:
         baris.append("Header/footer dokumen sumber ikut sebagai format (bila format diimpor); isinya tidak "
                      "masuk naskah.")
-    if info["kotak_teks"]:
+    if info["kotak_teks"] and isi_diimpor:
         baris.append(f"{info['kotak_teks']} kotak teks mungkin tidak terbawa; periksa hasilnya.")
     if info["perubahan_terlacak"]:
         baris.append(f"{info['perubahan_terlacak']} perubahan terlacak: semua diterima otomatis.")
@@ -219,7 +219,8 @@ def laporan_tidak_terbawa(info, kategori, jumlah_bab, dibuang, ada_pustaka, peri
         baris.append(f"{info['persamaan']} persamaan dikonversi ke LaTeX ($...$); periksa hasil di .docx.")
     if peringatan:
         baris.append("Peringatan Pandoc: " + peringatan.replace("\n", " "))
-    baris.append("Sampul dan bagian depan sebelum bab pertama ikut sebagai teks biasa; bukan sampul template.")
+    if isi_diimpor:
+        baris.append("Sampul dan bagian depan sebelum bab pertama ikut sebagai teks biasa; bukan sampul template.")
     return baris
 
 
@@ -262,5 +263,5 @@ def impor(docx, kategori, akar, pandoc, hanya="semua", stempel=None):
 
     laporan.append("Tidak terbawa / perlu dicek:")
     laporan += [f"  - {b}" for b in laporan_tidak_terbawa(info, kategori, jumlah_bab, dibuang, ada_pustaka, peringatan,
-                                                           paragraf_daftar)]
+                                                           paragraf_daftar, hanya != "format")]
     return laporan
