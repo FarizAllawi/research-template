@@ -182,3 +182,21 @@ def terapkan(path):
                 data = format_tema(data.decode("utf-8")).encode("utf-8")
             hasil.writestr(info, data)
     sementara.replace(path)
+
+
+def lengkapi_sampul(path):
+    """Tambahkan hanya gaya Sampul* yang belum ada ke .docx lain (format dari dokumen impor).
+
+    Tidak mengubah font, ukuran, margin, atau gaya lain milik dokumen tersebut.
+    """
+    path = Path(path)
+    sementara = path.with_suffix(".tmp")
+    with zipfile.ZipFile(path) as sumber, zipfile.ZipFile(sementara, "w", zipfile.ZIP_DEFLATED) as hasil:
+        for info in sumber.infolist():
+            data = sumber.read(info.filename)
+            if info.filename == "word/styles.xml":
+                xml = data.decode("utf-8")
+                if 'w:styleId="Normal"' in xml:
+                    data = tambah_gaya_sampul(xml).encode("utf-8")
+            hasil.writestr(info, data)
+    sementara.replace(path)

@@ -11,6 +11,7 @@ Perintah:
                       (alias: skripsi, tesis)
     Ketiganya menerima --gaya apa|mla (default apa); gaya mla menulis output/<kategori>-mla.docx.
     reference         buat pandoc/reference.docx (sekali saja)
+    impor             impor .docx: format -> pandoc/reference.docx, isi -> draft/<kategori>/ (cadangan otomatis)
     cek-referensi     tandai referensi yang terlalu lama atau belum dibaca penuh
     analisis          jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)
 """
@@ -25,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
-from scripts import reference_docx  # noqa: E402  (format reference.docx)
+from scripts import impor_docx, reference_docx  # noqa: E402  (impor dokumen; format reference.docx)
 DRAFT = Path("draft")
 KATEGORI = ("makalah", "jurnal", "tugas-akhir")  # satu folder di draft/ per kategori naskah
 BIB = Path("refs/library.bib")
@@ -142,6 +143,19 @@ def cmd_naskah(args):
                         Path("output") / f"{args.kategori}{akhiran}.docx", [str(folder)])
 
 
+def cmd_impor(args):
+    pandoc = _cari_pandoc()
+    if not pandoc:
+        return 2
+    try:
+        for baris in impor_docx.impor(args.dokumen, args.kategori, ROOT, pandoc, hanya=args.hanya):
+            print(baris)
+    except impor_docx.ImporError as galat:
+        print(f"Impor gagal: {galat}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def cmd_cek(args):
     return _jalankan([
         sys.executable, "-I", "scripts/cek_tahun.py", str(BIB),
@@ -176,6 +190,12 @@ def main(argv):
     ref = sub.add_parser("reference", help="buat pandoc/reference.docx (font, ukuran, spasi, margin)")
     ref.add_argument("--paksa", action="store_true", help="buat ulang meski sudah ada (menimpa pengaturan manual)")
     ref.set_defaults(fn=cmd_reference)
+    imp = sub.add_parser("impor", help="impor .docx: format -> reference.docx, isi -> draft/<kategori>/")
+    imp.add_argument("dokumen", help="berkas .docx sumber (template kampus, makalah lama, dst.)")
+    imp.add_argument("--kategori", required=True, choices=KATEGORI, help="kategori naskah tujuan")
+    imp.add_argument("--hanya", choices=["semua", "format", "isi"], default="semua",
+                     help="semua (bawaan), format saja (template kampus), atau isi saja (naskah lama)")
+    imp.set_defaults(fn=cmd_impor)
     cek = sub.add_parser("cek-referensi", help="periksa usia dan status referensi")
     cek.add_argument("--tahun", type=int, default=date.today().year, help="tahun penulisan (default: tahun ini)")
     cek.add_argument("--maks", type=int, default=MAKS_USIA_DEFAULT, help="usia maksimum sumber (tahun)")

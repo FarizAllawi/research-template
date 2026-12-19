@@ -147,6 +147,51 @@ Cara mengisinya:
 - Sampul yang tidak sesuai pedoman kampus (misalnya ada kolom pembimbing atau tulisan "Diajukan
   untuk memenuhi ...") ditambahkan dengan menyisipkan blok `Sampul` baru di urutan yang diinginkan.
 
+## Impor dari dokumen Word
+
+Sudah punya `.docx`: template resmi kampus, atau makalah lama? Perintah `impor` mengambil
+**format** dan/atau **isinya** untuk kategori mana pun (`makalah`, `jurnal`, `tugas-akhir`):
+
+```
+python3 tasks.py impor dokumen.docx --kategori tugas-akhir              # format dan isi
+python3 tasks.py impor template-kampus.docx --kategori tugas-akhir --hanya format
+python3 tasks.py impor makalah-lama.docx --kategori makalah --hanya isi
+```
+
+(Windows: `py tasks.py impor ...`.)
+
+| Yang diambil | Hasilnya |
+|---|---|
+| **Format** (margin, kertas, font, gaya judul; header/footer menurut dokumentasi Pandoc, belum diuji di sini) | menjadi `pandoc/reference.docx` |
+| **Isi** | `draft/<kategori>/`: makalah dan jurnal menjadi satu `naskah.md`; tugas akhir dipecah per Heading 1 (`00-awal.md`, `01-kata-pengantar.md`, `02-bab-i-pendahuluan.md`, dst.) dan tiap bab diawali pemisah halaman |
+| **Gambar** | `assets/impor-<nama-berkas>/media/` |
+| **Laporan** | dicetak di terminal: apa yang tidak terbawa dan perlu Anda cek |
+
+Pengamannya:
+
+- Berkas yang akan ditimpa dicadangkan lebih dulu: `pandoc/reference.bak-<waktu>.docx` dan
+  `draft/<kategori>.bak-<waktu>/` (tidak masuk git). Dokumen sumber tidak diubah.
+- Dokumen dikonversi di memori lebih dulu; kalau Pandoc gagal membacanya, tidak ada berkas yang
+  tersentuh. Format baru diuji dengan Pandoc dan dikembalikan bila ditolak.
+- Gaya sampul (`Sampul`, `Sampul Judul`, `Sampul Logo`) ditambahkan ke format hasil impor bila belum
+  ada, tanpa mengubah font, ukuran, atau margin dokumen Anda.
+
+Yang sebaiknya Anda ketahui:
+
+- **Judul bab harus bergaya Heading 1** di dokumen sumber agar tugas akhir bisa dipecah per bab.
+  Dokumen yang judulnya hanya dicetak tebal tanpa gaya masuk seluruhnya ke `00-awal.md`.
+- **Sitasi:** sitasi plugin (Mendeley, Zotero, EndNote) menjadi teks biasa, dan laporan
+  menghitungnya. Pasang ulang sebagai `[@kunci]` dengan skill `verifikasi-referensi`. Pengenalan
+  plugin hanya diuji dengan dokumen buatan, belum dengan dokumen Mendeley asli.
+- **Daftar isi/tabel/gambar** (paragraf bergaya TOC) dibuang, karena template membuatnya lewat field
+  Word. Daftar pustaka berupa teks statis tetap ada sampai Anda menggantinya dengan `::: {#refs}`.
+- **Sampul dan bagian depan** dokumen sumber masuk sebagai teks biasa, bukan sampul template.
+  Nomor halaman romawi/angka, kotak teks, dan komentar tidak terbawa; perubahan terlacak diterima
+  otomatis; persamaan menjadi LaTeX.
+- **Format `.dotx` dan `.doc`** tidak langsung didukung: simpan sebagai `.docx` dulu.
+- Setelah impor, `scripts/cek_docx.py` dan `scripts/uji_impor.py` (diuji di CI) mengharapkan isi
+  contoh template. Di repositori penelitian Anda, hapus langkah CI itu atau sesuaikan.
+
 ## Menyesuaikan template untuk penelitian Anda
 
 1. **Naskah:** edit judul dan isi di folder kategori yang Anda pilih. Ubah struktur bab sesuai
@@ -224,7 +269,7 @@ Plugin sitasi di dalam Word/ONLYOFFICE tidak diperlukan, karena sitasi dibuat ol
 ```
 CLAUDE.md             aturan yang dibaca Claude (gaya sitasi, batas usia sumber, larangan mengarang)
 .claude/skills/       skill agen: verifikasi-referensi (cara mencari dan memverifikasi sumber)
-tasks.py              pelari tugas lintas platform (setup, makalah, jurnal, tugas-akhir, reference, cek-referensi, analisis)
+tasks.py              pelari tugas lintas platform (setup, makalah, jurnal, tugas-akhir, impor, reference, cek-referensi, analisis)
 requirements.txt      daftar paket Python untuk analisis (dipasang ke .venv/ oleh `setup`)
 Makefile              pembungkus tipis untuk tasks.py (macOS/Linux)
 draft/makalah/        naskah makalah akademik (edit di sini bila memilih makalah)
@@ -240,6 +285,7 @@ pandoc/               apa.csl (APA 7), mla.csl (MLA 9), dan reference.docx (gaya
 scripts/cek_tahun.py  pemeriksa usia dan status referensi
 scripts/cek_docx.py   pemeriksa struktur dan format .docx hasil build (dipakai CI)
 scripts/reference_docx.py  mengatur format reference.docx (font, ukuran, spasi, margin)
+scripts/impor_docx.py      logika perintah impor (docx -> format + Markdown); uji: scripts/uji_impor.py
 output/               hasil .docx (dibuat ulang, tidak masuk git)
 .github/workflows/    CI: menguji pipeline di Windows, macOS, dan Linux
 ```

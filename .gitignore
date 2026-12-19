@@ -16,3 +16,7 @@ refs/pdf/*
 __pycache__/
 *.pyc
 .DS_Store
+
+# Cadangan otomatis dari `tasks.py impor` (dibuat lokal)
+draft/*.bak-*/
+pandoc/*.bak-*

@@ -40,6 +40,9 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
   - **tugas-akhir** (`draft/tugas-akhir/`, alias `skripsi`/`tesis`): satu berkas per bab
     (`00-depan`, `01`–`05` bab, `06-daftar-pustaka`, `99-lampiran`).
   Kerjakan hanya kategori yang dipakai proyek ini; abaikan folder kategori lain.
+- `tasks.py impor` menimpa `pandoc/reference.docx` dan `draft/<kategori>/` (keduanya dicadangkan
+  dulu). Jalankan hanya bila pengguna meminta dan menyebut berkas sumbernya. Baca laporannya ke
+  pengguna, terutama bagian "Tidak terbawa" (sitasi plugin harus dipasang ulang ke `[@kunci]`).
 - Jangan mengedit `.docx` di `output/` lewat tangan; berkas itu hasil jadi dan boleh ditimpa.
 - Daftar isi, daftar tabel, dan daftar gambar di mode skripsi/tesis berupa field Word: pengguna
   memperbaruinya (klik kanan → Update Field). Nomor tabel/gambar ditulis manual di keterangannya.
@@ -82,6 +85,7 @@ python3 tasks.py makalah          # draft/makalah/*.md -> output/makalah.docx   
 python3 tasks.py jurnal           # draft/jurnal/*.md -> output/jurnal.docx
 python3 tasks.py tugas-akhir      # draft/tugas-akhir/*.md -> output/tugas-akhir.docx (alias: skripsi, tesis)
 python3 tasks.py makalah --gaya mla   # gaya MLA 9 -> output/makalah-mla.docx (berlaku untuk ketiga kategori)
+python3 tasks.py impor dok.docx --kategori <kategori> [--hanya format|isi]   # impor .docx (cadangan otomatis)
 python3 tasks.py reference        # buat pandoc/reference.docx (sekali saja; --paksa untuk membuat ulang)
 python3 tasks.py cek-referensi    # tandai referensi yang melewati batas usia
 python3 tasks.py analisis         # jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)

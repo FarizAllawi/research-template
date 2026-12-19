@@ -85,6 +85,9 @@ jobs:
       - name: Periksa struktur docx (tugas-akhir, MLA)
         run: python scripts/cek_docx.py tugas-akhir --gaya mla
 
+      - name: Uji impor dokumen (impor .docx)
+        run: python scripts/uji_impor.py
+
       - uses: actions/upload-artifact@v4
         with:
           name: naskah-${{ runner.os }}
