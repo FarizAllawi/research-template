@@ -87,6 +87,8 @@ Yang dikerjakan manual di Word/ONLYOFFICE setelah `docx` jadi:
 - **Daftar isi, daftar tabel, daftar gambar:** field Word. Klik kanan → Update Field (Perbarui
   Bidang), atau tekan F9 setelah memilihnya. Daftar tabel/gambar mengambil gaya keterangan
   bawaan Pandoc; tulis nomornya sendiri di keterangan ("Tabel 4.1 ...").
+- **Tampilan judul "DAFTAR ISI/TABEL/GAMBAR":** memakai gaya `Judul Daftar`, yang tampil polos
+  sampai Anda mendefinisikannya di `pandoc/reference.docx` (atau mengubahnya di hasil `.docx`).
 - **Sampul, halaman pengesahan, nomor halaman** (romawi untuk bagian depan, angka untuk isi).
 - **Rujukan silang** ("lihat Tabel 3.2") ditulis manual; belum ada penomoran otomatis.
 
