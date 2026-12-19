@@ -5,8 +5,12 @@ diubah ke `.docx` dengan Pandoc supaya bisa dirapikan di ONLYOFFICE.
 
 ## Bahasa dan gaya
 - Bahasa Indonesia formal/akademik. Istilah asing dicetak miring pada kemunculan pertama.
-- Sitasi dan daftar pustaka memakai **APA 7** (`pandoc/apa.csl`), dengan `lang: id-ID` agar
-  "et al." menjadi "dkk." dan "and" menjadi "dan".
+- Sitasi dan daftar pustaka memakai **APA 7** (`pandoc/apa.csl`, bawaan) atau **MLA 9**
+  (`pandoc/mla.csl`, lewat `--gaya mla` atau konstanta `GAYA_DEFAULT` di `tasks.py`). Ikuti gaya yang
+  dipilih proyek ini dan jangan menyampuradukkan keduanya. `lang: id-ID` membuat "et al." menjadi
+  "dkk." dan "and" menjadi "dan". Sumber ditulis sekali di `refs/library.bib`; gayanya diatur saat build.
+- Nomor halaman sitasi: `[@kunci, 12]`. MLA mewajibkannya untuk kutipan langsung, dan tidak memuat
+  tahun di teks.
 - Sitasi di teks ditulis `[@kunci]` atau `[@kunci1; @kunci2]`. Jangan menulis sitasi manual
   seperti "(Creswell, 2023)", karena tidak akan masuk ke daftar pustaka.
 
@@ -71,6 +75,7 @@ python3 tasks.py setup            # buat .venv dan pasang requirements.txt (seka
 python3 tasks.py makalah          # draft/makalah/*.md -> output/makalah.docx   (Windows: py tasks.py makalah)
 python3 tasks.py jurnal           # draft/jurnal/*.md -> output/jurnal.docx
 python3 tasks.py tugas-akhir      # draft/tugas-akhir/*.md -> output/tugas-akhir.docx (alias: skripsi, tesis)
+python3 tasks.py makalah --gaya mla   # gaya MLA 9 -> output/makalah-mla.docx (berlaku untuk ketiga kategori)
 python3 tasks.py reference        # buat pandoc/reference.docx (sekali saja, lalu atur gayanya)
 python3 tasks.py cek-referensi    # tandai referensi yang melewati batas usia
 python3 tasks.py analisis         # jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)

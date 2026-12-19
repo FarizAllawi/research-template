@@ -1,4 +1,4 @@
-# Template Penelitian (Markdown → Word, sitasi APA 7)
+# Template Penelitian (Markdown → Word, sitasi APA 7 atau MLA 9)
 
 Template untuk menulis makalah, skripsi, tesis, laporan, atau artikel dari bidang apa pun: naskah
 ditulis dalam Markdown, sitasi dikelola lewat file `.bib`, lalu dibuat menjadi `.docx` dengan satu
@@ -120,9 +120,37 @@ Yang dikerjakan manual di Word/ONLYOFFICE setelah `.docx` jadi (terutama untuk t
    lalu jalankan `python3 tasks.py setup` lagi.
 5. **Bahasa:** ubah `lang: id-ID` di berkas naskah (mis. `en-US`) bila menulis bukan dalam
    bahasa Indonesia. Heading "Daftar Pustaka" ikut diubah manual.
-6. **Gaya sitasi:** tidak harus APA. Unduh berkas `.csl` gaya lain dari
-   <https://github.com/citation-style-language/styles> (mis. IEEE, Harvard, Chicago),
-   simpan ke `pandoc/`, lalu ubah konstanta `CSL` di `tasks.py`.
+6. **Gaya sitasi:** APA 7 dan MLA 9 sudah tersedia (lihat bagian "Gaya sitasi: APA atau MLA").
+   Gaya lain (IEEE, Harvard, Chicago, dst.): unduh berkas `.csl` dari
+   <https://github.com/citation-style-language/styles>, simpan ke `pandoc/`, lalu tambahkan satu
+   baris di `GAYA_SITASI` pada `tasks.py`.
+
+## Gaya sitasi: APA atau MLA
+
+Referensi ditulis sekali di `refs/library.bib`; gaya sitasi dipilih saat build:
+
+| | APA 7 (bawaan) | MLA 9 |
+|---|---|---|
+| Perintah | `python3 tasks.py makalah` | `python3 tasks.py makalah --gaya mla` |
+| Hasil | `output/makalah.docx` | `output/makalah-mla.docx` |
+| Sitasi di teks | (Creswell & Creswell, 2023, hlm. 12) | (Creswell dan Creswell 12) |
+| Daftar pustaka | Creswell, J. W., & Creswell, J. D. (2023). *Judul*. Penerbit. | Creswell, John W., dan J. David Creswell. *Judul*. Penerbit, 2023. |
+
+Berlaku untuk `makalah`, `jurnal`, dan `tugas-akhir`. Kalau proyek Anda seluruhnya MLA, ubah
+`GAYA_DEFAULT = "mla"` di `tasks.py` supaya tidak perlu mengetik `--gaya mla`; gaya yang bukan
+bawaan diberi akhiran nama berkas supaya tidak saling menimpa.
+
+Tips untuk MLA:
+
+- Tulis nomor halaman di sitasi: `[@creswell2023, 12]`. MLA tidak memuat tahun di teks.
+- Daftar pustaka MLA disebut *Works Cited*. Judul bagiannya ditulis manual di berkas naskah
+  (mis. ganti "DAFTAR PUSTAKA" sesuai pedoman Anda).
+- Edisi buku: tulis `edition = {6th}` di `.bib` supaya tercetak "6th ed.", bukan "6 ed.".
+- Yang diatur otomatis hanya sitasi dan daftar pustaka. Format dokumen MLA (spasi ganda, kepala
+  halaman dengan nama dan nomor halaman, blok identitas di halaman pertama) diatur di Word atau
+  `pandoc/reference.docx`.
+- Batas usia referensi 5 tahun (`cek-referensi`) tidak ada hubungannya dengan MLA; itu aturan
+  proyek Anda dan bisa diubah dengan `--maks`.
 
 ## Sehari-hari
 
@@ -169,7 +197,7 @@ refs/pdf/             PDF jurnal (tidak masuk git)
 data/raw/             data mentah (jangan diubah); berisi contoh_data.csv untuk contoh
 analisis/             skrip analisis; berisi contoh_analisis.py untuk contoh
 notes/                catatan bacaan, ringkasan jurnal
-pandoc/               apa.csl (gaya APA 7) dan reference.docx (gaya Word)
+pandoc/               apa.csl (APA 7), mla.csl (MLA 9), dan reference.docx (gaya Word)
 scripts/cek_tahun.py  pemeriksa usia dan status referensi
 scripts/cek_docx.py   pemeriksa struktur .docx hasil build (dipakai CI)
 output/               hasil .docx (dibuat ulang, tidak masuk git)
@@ -201,8 +229,9 @@ Debian/Ubuntu `sudo apt install poppler-utils`.
 
 - **Nomor halaman, daftar isi, sampul:** Pandoc tidak membuatnya. Tambahkan di Word/ONLYOFFICE
   pada berkas `.docx` di `output/`.
-- **Gaya APA 7:** `apa.csl` berasal dari repositori resmi CSL (citation-style-language/styles).
-  Cocokkan sesekali dengan pedoman institusi Anda.
+- **Gaya APA 7 dan MLA 9:** `apa.csl` dan `mla.csl` berasal dari repositori resmi CSL
+  (citation-style-language/styles, lisensi CC BY-SA 3.0). Cocokkan sesekali dengan pedoman
+  institusi Anda. Dengan `lang: id-ID`, MLA menulis "dan" dan "dkk." (bukan "and" dan "et al.").
 - **Sitasi bahasa Indonesia:** `lang: id-ID` membuat sitasi dalam kurung memakai "dkk."
   (contoh: `(Wickham dkk., 2023)`). Sudah diuji di Windows, macOS, dan Linux lewat CI.
 - **Sitasi dalam kalimat:** `@creswell2023` menghasilkan "Creswell & Creswell (2023)", sedangkan

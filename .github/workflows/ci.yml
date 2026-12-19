@@ -67,6 +67,24 @@ jobs:
       - name: Periksa struktur docx (tugas-akhir)
         run: python scripts/cek_docx.py tugas-akhir
 
+      - name: Buat docx (makalah, MLA)
+        run: python tasks.py makalah --gaya mla
+
+      - name: Periksa struktur docx (makalah, MLA)
+        run: python scripts/cek_docx.py makalah --gaya mla
+
+      - name: Buat docx (jurnal, MLA)
+        run: python tasks.py jurnal --gaya mla
+
+      - name: Periksa struktur docx (jurnal, MLA)
+        run: python scripts/cek_docx.py jurnal --gaya mla
+
+      - name: Buat docx (tugas-akhir, MLA)
+        run: python tasks.py tugas-akhir --gaya mla
+
+      - name: Periksa struktur docx (tugas-akhir, MLA)
+        run: python scripts/cek_docx.py tugas-akhir --gaya mla
+
       - uses: actions/upload-artifact@v4
         with:
           name: naskah-${{ runner.os }}

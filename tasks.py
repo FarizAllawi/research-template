@@ -9,6 +9,7 @@ Perintah:
     jurnal            gabungkan draft/jurnal/*.md      -> output/jurnal.docx
     tugas-akhir       gabungkan draft/tugas-akhir/*.md -> output/tugas-akhir.docx
                       (alias: skripsi, tesis)
+    Ketiganya menerima --gaya apa|mla (default apa); gaya mla menulis output/<kategori>-mla.docx.
     reference         buat pandoc/reference.docx (sekali saja)
     cek-referensi     tandai referensi yang terlalu lama atau belum dibaca penuh
     analisis          jalankan analisis/contoh_analisis.py (ganti dengan analisis Anda)
@@ -28,7 +29,8 @@ ROOT = Path(__file__).resolve().parent
 DRAFT = Path("draft")
 KATEGORI = ("makalah", "jurnal", "tugas-akhir")  # satu folder di draft/ per kategori naskah
 BIB = Path("refs/library.bib")
-CSL = Path("pandoc/apa.csl")
+GAYA_SITASI = {"apa": Path("pandoc/apa.csl"), "mla": Path("pandoc/mla.csl")}  # APA 7 dan MLA 9
+GAYA_DEFAULT = "apa"  # ubah ke "mla" bila proyek ini memakai MLA; atau pakai --gaya mla per perintah
 REFDOC = Path("pandoc/reference.docx")
 VENV = Path(".venv")
 REQUIREMENTS = Path("requirements.txt")
@@ -132,7 +134,7 @@ def _bangun_docx(args, masukan, keluaran, folder_sumber):
         pandoc, *[str(m) for m in masukan],
         "--citeproc",
         f"--bibliography={BIB}",
-        f"--csl={CSL}",
+        f"--csl={GAYA_SITASI[args.gaya]}",
         f"--reference-doc={REFDOC}",
         f"--resource-path={resource_path}",
         "-o", str(keluaran),
@@ -150,8 +152,10 @@ def cmd_naskah(args):
         print(f"Tidak ada berkas .md di {folder}/ (folder sudah dihapus atau kosong?)", file=sys.stderr)
         return 2
     print("Menggabungkan:", ", ".join(b.name for b in berkas))
-    return _bangun_docx(args, [folder / b.name for b in berkas], Path("output") / f"{args.kategori}.docx",
-                        [str(folder)])
+    # Gaya bawaan memakai nama polos; gaya lain diberi akhiran supaya tidak saling menimpa.
+    akhiran = "" if args.gaya == GAYA_DEFAULT else f"-{args.gaya}"
+    return _bangun_docx(args, [folder / b.name for b in berkas],
+                        Path("output") / f"{args.kategori}{akhiran}.docx", [str(folder)])
 
 
 def cmd_cek(args):
@@ -182,6 +186,8 @@ def main(argv):
     for kategori in KATEGORI:
         alias = ["skripsi", "tesis"] if kategori == "tugas-akhir" else []
         p = sub.add_parser(kategori, aliases=alias, help=f"draft/{kategori}/*.md -> output/{kategori}.docx")
+        p.add_argument("--gaya", choices=sorted(GAYA_SITASI), default=GAYA_DEFAULT,
+                       help=f"gaya sitasi (default: {GAYA_DEFAULT})")
         p.set_defaults(fn=cmd_naskah, kategori=kategori)
     sub.add_parser("reference", help="buat pandoc/reference.docx").set_defaults(fn=cmd_reference)
     cek = sub.add_parser("cek-referensi", help="periksa usia dan status referensi")

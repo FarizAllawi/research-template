@@ -1,16 +1,19 @@
 """Periksa struktur output/<kategori>.docx (dipakai CI; boleh dijalankan manual).
 
-Pemakaian:  python3 scripts/cek_docx.py <makalah|jurnal|tugas-akhir>
+Pemakaian:  python3 scripts/cek_docx.py <makalah|jurnal|tugas-akhir> [--gaya apa|mla]
 
 Memastikan font gaya Times New Roman, bagian wajib ada dan berurutan, sitasi dan daftar pustaka muncul, dan untuk
 tugas-akhir: field daftar isi/tabel/gambar serta pemisah halaman. Keluar dengan kode 1 bila gagal.
 """
+import argparse
 import re
 import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from tasks import GAYA_DEFAULT, GAYA_SITASI  # noqa: E402  (gaya dan aturan nama berkas dibagi dengan tasks.py)
 
 # Judul bagian yang harus muncul, dalam urutan ini.
 BAGIAN = {
@@ -41,15 +44,25 @@ def periksa_font(arsip):
     return masalah
 
 
-def periksa(kategori):
+def periksa_gaya(teks, gaya):
+    """Daftar pustaka harus berbentuk gaya yang diminta: APA memakai inisial, MLA nama depan lengkap."""
+    if gaya == "apa" and "Creswell, J. W." not in teks:
+        return ["daftar pustaka bukan bentuk APA (inisial penulis 'Creswell, J. W.' tidak ada)"]
+    if gaya == "mla" and ("Creswell, John" not in teks or "Creswell, J. W." in teks):
+        return ["daftar pustaka bukan bentuk MLA (nama depan lengkap 'Creswell, John' tidak ada)"]
+    return []
+
+
+def periksa(kategori, gaya=GAYA_DEFAULT):
     """Kembalikan daftar masalah (kosong bila lolos)."""
-    path = ROOT / "output" / f"{kategori}.docx"
+    akhiran = "" if gaya == GAYA_DEFAULT else f"-{gaya}"  # sama dengan aturan nama berkas di tasks.py
+    path = ROOT / "output" / f"{kategori}{akhiran}.docx"
     if not path.is_file():
         return [f"berkas tidak ada: {path}"]
     arsip = zipfile.ZipFile(path)
     xml = arsip.read("word/document.xml").decode("utf-8")
     teks = re.sub(r"<[^>]+>", "", xml)
-    masalah = periksa_font(arsip)
+    masalah = periksa_font(arsip) + periksa_gaya(teks, gaya)
     posisi = []
     for judul in BAGIAN[kategori]:
         idx = teks.find(judul)
@@ -71,14 +84,15 @@ def periksa(kategori):
 
 
 def main(argv):
-    if len(argv) != 1 or argv[0] not in BAGIAN:
-        print(__doc__, file=sys.stderr)
-        return 2
-    masalah = periksa(argv[0])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("kategori", choices=sorted(BAGIAN))
+    parser.add_argument("--gaya", choices=sorted(GAYA_SITASI), default=GAYA_DEFAULT)
+    args = parser.parse_args(argv)
+    masalah = periksa(args.kategori, args.gaya)
     for m in masalah:
         print(f"GAGAL: {m}", file=sys.stderr)
     if not masalah:
-        print(f"OK: struktur {argv[0]} lengkap")
+        print(f"OK: struktur {args.kategori} ({args.gaya}) lengkap")
     return 1 if masalah else 0
 
 
